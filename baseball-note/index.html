@@ -1403,7 +1403,12 @@
         <h3 id="gsTitle" style="margin:0;font-size:15px;font-weight:900">경기 기록</h3>
         <div id="gsSub" style="font-size:12px;color:var(--quiet);margin-top:2px"></div>
       </div>
-      
+      <button type="button" id="gsClose" aria-label="닫기" style="width:36px;height:36px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--text);font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">×</button>
+    </div>
+    <div id="gsBody" style="display:grid;gap:10px"></div>
+  </div>
+</div>
+
 <script>
 (() => {
   const TEAMS = [
@@ -2686,10 +2691,5 @@
   }
 })();
 </script>
-<button type="button" id="gsClose" aria-label="닫기" style="width:36px;height:36px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--text);font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">×</button>
-    </div>
-    <div id="gsBody" style="display:grid;gap:10px"></div>
-  </div>
-</div>
 </body>
 </html>
