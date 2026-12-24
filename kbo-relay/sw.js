@@ -3,7 +3,7 @@
  * - 정적 자산(icons/manifest 등) : cache-first
  * - 페이지 이동(index.html) : network-first (실패 시 캐시 폴백)
  */
-const CACHE_VERSION = "v3";
+const CACHE_VERSION = "v4";
 const CACHE_NAME = `kbo-relay-${CACHE_VERSION}`;
 
 const PRECACHE_URLS = [

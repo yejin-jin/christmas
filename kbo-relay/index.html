@@ -882,7 +882,7 @@
   .view-sec[hidden] { display: none !important; }
 
   /* ---------- iPhone 홈 화면 웹앱(PWA) safe-area ---------- */
-  html { background: #10131a; }
+  html { background: var(--ground); }
   body { -webkit-text-size-adjust: 100%; overscroll-behavior-y: none; }
   .wrap {
     padding-top: calc(12px + env(safe-area-inset-top, 0px));
@@ -899,6 +899,16 @@
   .bnav {
     padding-left: calc(8px + env(safe-area-inset-left, 0px));
     padding-right: calc(8px + env(safe-area-inset-right, 0px));
+  }
+  .bnav::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: calc(env(safe-area-inset-bottom, 0px) + 48px);
+    background: inherit;
+    pointer-events: none;
   }
 </style>
 </head>
