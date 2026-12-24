@@ -1,7 +1,7 @@
 {
-  "name": "야구 문자중계",
-  "short_name": "야구중계",
-  "description": "KBO 야구 문자중계 · 2027 일정 · 직관·집관 일기",
+  "name": "야구 수첩",
+  "short_name": "야구 수첩",
+  "description": "KBO 순위 · 2027 일정 · 직관·집관 일기",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",
