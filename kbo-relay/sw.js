@@ -3,7 +3,7 @@
  * - 정적 자산(icons/manifest 등) : cache-first
  * - 페이지 이동(index.html) : 캐시 우선 + 백그라운드 갱신(stale-while-revalidate)
  */
-const CACHE_VERSION = "v1";
+const CACHE_VERSION = "v2";
 const CACHE_NAME = `kbo-relay-${CACHE_VERSION}`;
 
 const PRECACHE_URLS = [
