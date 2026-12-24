@@ -993,7 +993,7 @@
         </div>
         <div class="score-grid">
           <div class="sc-team">
-            <div class="tag">AWAY</div>
+            <div class="tag" id="awayTag">AWAY</div>
             <div class="nm" id="awayName">SSG</div>
             <div class="big num-font" id="awayScore">2</div>
           </div>
@@ -1002,7 +1002,7 @@
             <div class="out-txt" id="outText">1 OUT</div>
           </div>
           <div class="sc-team">
-            <div class="tag">HOME · 내 팀</div>
+            <div class="tag" id="homeTag">HOME</div>
             <div class="nm" id="homeName">LG</div>
             <div class="big num-font" id="homeScore">1</div>
           </div>
@@ -1567,6 +1567,8 @@
     $("stadiumText").textContent = `${h.stadium} · ${homeId === "samsung" && awayId === "kt" ? "2026 한국시리즈 5차전 실제 기록" : "샘플 경기"}`;
     $("awayName").textContent = a.short;
     $("homeName").textContent = h.short;
+    if ($("awayTag")) $("awayTag").textContent = awayId === myTeamId ? "AWAY · 내 팀" : "AWAY";
+    if ($("homeTag")) $("homeTag").textContent = homeId === myTeamId ? "HOME · 내 팀" : "HOME";
     $("awayScore").textContent = cur.a;
     $("homeScore").textContent = cur.h;
     $("inningText").textContent = isEnd ? "경기 종료" : cur.inn;
