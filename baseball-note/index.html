@@ -1823,25 +1823,11 @@
       ]}
     ];
 
-    const renderSelectedInning = () => {
-      const r = inningData[selectedInnIdx] || inningData[0];
-      $("inningTabs").innerHTML = inningData.map((d, i) => {
-        const active = i === selectedInnIdx;
-        const dot = d.score > 0 ? `<span style="display:inline-block;width:5px;height:5px;border-radius:999px;background:var(--gold);margin-left:3px;vertical-align:middle"></span>` : "";
-        return `<button type="button" data-inn="${i}" style="padding:5px 8px;border-radius:8px;font-size:11px;font-weight:${active ? "800" : "700"};background:${active ? "var(--team)" : "var(--card2)"};color:${active ? "#FFFFFF" : "var(--quiet)"};border:1px solid ${active ? "var(--team-2)" : "var(--line)"}">${d.inn}${dot}</button>`;
-      }).join("");
-      $("inningTabs").querySelectorAll("button").forEach(btn => {
-        btn.addEventListener("click", () => {
-          selectedInnIdx = Number(btn.dataset.inn);
-          renderSelectedInning();
-        });
-      });
-
+    const renderHalfCard = (r) => {
       const scoreBadge = r.score > 0
         ? `<span style="background:rgb(250 204 21 / .18);color:var(--gold);font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px">+${r.score}점</span>`
         : `<span style="background:rgb(255 255 255 / .06);color:var(--quiet);font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px">무득점</span>`;
-
-      $("inningLog").innerHTML = `
+      return `
         <div style="background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:7px">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding-bottom:6px;border-bottom:1px solid var(--line)">
             <div>
@@ -1861,6 +1847,36 @@
           `).join("")}
         </div>
       `;
+    };
+
+    const inningNums = [];
+    for (const d of inningData) {
+      const m = d.inn.match(/^(\d+)회/);
+      const num = m ? Number(m[1]) : 0;
+      if (num && !inningNums.includes(num)) inningNums.push(num);
+    }
+
+    const renderSelectedInning = () => {
+      if (selectedInnIdx >= inningNums.length) selectedInnIdx = 0;
+      const selNum = inningNums[selectedInnIdx] || 1;
+      $("inningTabs").innerHTML = inningNums.map((num, i) => {
+        const active = i === selectedInnIdx;
+        const hasScore = inningData.some(d => d.inn.startsWith(`${num}회`) && d.score > 0);
+        const dot = hasScore ? `<span style="display:inline-block;width:5px;height:5px;border-radius:999px;background:var(--gold);margin-left:3px;vertical-align:middle"></span>` : "";
+        return `<button type="button" data-inn="${i}" style="padding:6px 10px;border-radius:8px;font-size:12px;font-weight:${active ? "800" : "700"};background:${active ? "var(--team)" : "var(--card2)"};color:${active ? "#FFFFFF" : "var(--quiet)"};border:1px solid ${active ? "var(--team-2)" : "var(--line)"}">${num}회${dot}</button>`;
+      }).join("");
+      $("inningTabs").querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedInnIdx = Number(btn.dataset.inn);
+          renderSelectedInning();
+        });
+      });
+
+      const halves = inningData.filter(d => d.inn.startsWith(`${selNum}회`));
+      const note = (selNum === 9 && halves.length === 1)
+        ? `<div style="text-align:center;font-size:11px;color:var(--quiet);padding:4px 0">9회말은 진행되지 않았어요 (${h.short} 승리 확정).</div>`
+        : "";
+      $("inningLog").innerHTML = halves.map(renderHalfCard).join("") + note;
     };
     renderSelectedInning();
   }
