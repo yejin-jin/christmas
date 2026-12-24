@@ -1396,6 +1396,14 @@
   </button>
 </nav>
 
+<div id="gameSheet" class="gs-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="gsTitle">
+  <div class="gs-sheet" id="gameSheetCard">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <div style="min-width:0">
+        <h3 id="gsTitle" style="margin:0;font-size:15px;font-weight:900">경기 기록</h3>
+        <div id="gsSub" style="font-size:12px;color:var(--quiet);margin-top:2px"></div>
+      </div>
+      
 <script>
 (() => {
   const TEAMS = [
@@ -2222,9 +2230,13 @@
     });
     $("gameSheet").hidden = false;
   }
-  if ($("gsClose")) $("gsClose").addEventListener("click", closeGameSheet);
-  if ($("gameSheet")) $("gameSheet").addEventListener("click", (e) => {
-    if (e.target === $("gameSheet")) closeGameSheet();
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#gsClose") || e.target.id === "gameSheet") {
+      closeGameSheet();
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeGameSheet();
   });
 
   document.querySelectorAll("#schedYearSeg button").forEach(b => {
@@ -2674,14 +2686,7 @@
   }
 })();
 </script>
-<div id="gameSheet" class="gs-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="gsTitle">
-  <div class="gs-sheet" id="gameSheetCard">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-      <div style="min-width:0">
-        <h3 id="gsTitle" style="margin:0;font-size:15px;font-weight:900">경기 기록</h3>
-        <div id="gsSub" style="font-size:12px;color:var(--quiet);margin-top:2px"></div>
-      </div>
-      <button type="button" id="gsClose" aria-label="닫기" style="width:36px;height:36px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--text);font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">×</button>
+<button type="button" id="gsClose" aria-label="닫기" style="width:36px;height:36px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--text);font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0">×</button>
     </div>
     <div id="gsBody" style="display:grid;gap:10px"></div>
   </div>
