@@ -1,0 +1,2141 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>다이어트 수첩</title>
+<!-- iPhone 홈 화면 웹앱(PWA) 설정 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="다이어트 수첩">
+<meta name="theme-color" content="#F5F6F8" id="themeColorMeta">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<script>
+(function () {
+  try {
+    var m = localStorage.getItem("diet:mode");
+    if (m !== "light" && m !== "dark") {
+      m = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+    }
+    document.documentElement.setAttribute("data-theme", m);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "light");
+  }
+})();
+</script>
+<style>
+  /* ---------- Design tokens ---------- */
+  :root, :root[data-theme="light"] {
+    color-scheme: light;
+    --ground: #F5F6F8;
+    --card: #FFFFFF;
+    --fill: #F1F3F5;
+    --fill-strong: #E4E8ED;
+    --text: #111214;
+    --quiet: #585F6A;
+    --faint: #868D98;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --green: #0B6B41;
+    --green-bg: #E3F3EA;
+    --green-bar: #22A06B;
+    --red: #B92E2E;
+    --red-bg: #FBEAEA;
+    --amber: #8A5200;
+    --amber-bg: #FFF2D9;
+    --line: rgba(17, 18, 20, .08);
+    --overlay: rgba(15, 16, 19, .58);
+    --shadow: 0 1px 2px rgba(17, 18, 20, .04), 0 10px 28px rgba(17, 18, 20, .05);
+    --tab-shadow: 0 1px 3px rgba(17, 18, 20, .10);
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --ground: #0F1013;
+    --card: #1A1C21;
+    --fill: rgba(255, 255, 255, .08);
+    --fill-strong: rgba(255, 255, 255, .14);
+    --text: #F4F5F7;
+    --quiet: #B4BAC5;
+    --faint: #8A919D;
+    --key: #F4F5F7;
+    --on-key: #111214;
+    --green: #5CDD9F;
+    --green-bg: rgba(92, 221, 159, .16);
+    --green-bar: #3FCF90;
+    --red: #FF8585;
+    --red-bg: rgba(255, 107, 107, .16);
+    --amber: #FFC566;
+    --amber-bg: rgba(255, 184, 77, .16);
+    --line: rgba(255, 255, 255, .09);
+    --overlay: rgba(0, 0, 0, .68);
+    --shadow: none;
+    --tab-shadow: 0 1px 3px rgba(0, 0, 0, .35);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { background: var(--ground); -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  button, input, select {
+    font: inherit;
+    color: inherit;
+    appearance: none;
+    -webkit-appearance: none;
+    border: 0;
+    background: none;
+    margin: 0;
+    padding: 0;
+  }
+  button { cursor: pointer; transition: transform 120ms ease-out, opacity 120ms ease-out, background 150ms ease-out; }
+  button:active { transform: scale(.97); }
+  button:focus-visible, input:focus-visible, label:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type="number"] { -moz-appearance: textfield; }
+  .modal-open { overflow: hidden; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .hidden { display: none !important; }
+  .glyph {
+    width: 18px; height: 18px; flex-shrink: 0; display: inline-block;
+    fill: none; stroke: currentColor; stroke-width: 1.9;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  .pic { width: 28px; height: 28px; flex-shrink: 0; display: block; }
+
+  /* ---------- Layout ---------- */
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: calc(14px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));
+    display: grid;
+    gap: 14px;
+  }
+  .top-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 4px 2px 0;
+  }
+  .title-wrap { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .app-logo {
+    width: 32px; height: 32px; border-radius: 9px; display: block;
+    box-shadow: 0 2px 6px rgba(60, 40, 120, .18);
+  }
+  .page-title { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+  .date-pill { font-size: 13px; color: var(--quiet); font-weight: 600; white-space: nowrap; }
+
+  /* Segmented tabs */
+  .seg {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    background: var(--fill); padding: 4px; border-radius: 14px; gap: 4px;
+  }
+  .seg button {
+    color: var(--quiet); font-size: 14px; font-weight: 700;
+    min-height: 42px; border-radius: 10px;
+  }
+  .seg button.active { background: var(--card); color: var(--text); box-shadow: var(--tab-shadow); }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    --pill-bg: rgba(255, 255, 255, .18);
+    --pill-bg-active: rgba(255, 255, 255, .30);
+    --hero-sub: rgba(255, 255, 255, .86);
+    --hero-track: rgba(255, 255, 255, .26);
+    --hero-fill: #FFFFFF;
+    --hero-panel: rgba(0, 0, 0, .26);
+    --hero-dot-border: rgba(255, 255, 255, .42);
+    --hero-cta-bg: #FFFFFF;
+    --hero-cta-fg: #111214;
+    --hero-chip-active-bg: #FFFFFF;
+    --hero-chip-active-fg: #111214;
+    position: relative;
+    background: linear-gradient(135deg, #F1EBFF 0%, #D3C2FF 100%);
+    color: #FFFFFF;
+    border-radius: 22px;
+    padding: 16px 18px 18px;
+    overflow: hidden;
+    display: grid;
+    gap: 12px;
+    box-shadow: var(--shadow);
+  }
+  .hero.light-text {
+    color: #1A1722;
+    --pill-bg: rgba(26, 23, 34, .08);
+    --pill-bg-active: rgba(26, 23, 34, .15);
+    --hero-sub: rgba(26, 23, 34, .82);
+    --hero-track: rgba(26, 23, 34, .14);
+    --hero-fill: #1A1722;
+    --hero-panel: rgba(255, 255, 255, .58);
+    --hero-dot-border: rgba(26, 23, 34, .18);
+    --hero-cta-bg: #1A1722;
+    --hero-cta-fg: #FFFFFF;
+    --hero-chip-active-bg: #1A1722;
+    --hero-chip-active-fg: #FFFFFF;
+  }
+  .hero.solid-sub { --hero-sub: currentColor; }
+  .hero-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap;
+  }
+  .hero-label { font-size: 13px; font-weight: 700; color: var(--hero-sub); }
+  .hero-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .hero-pill {
+    min-height: 36px; padding: 0 11px; border-radius: 999px;
+    background: var(--pill-bg); color: inherit;
+    font-size: 12px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  }
+  .hero-pill .glyph { width: 14px; height: 14px; }
+  .hero-pill[aria-expanded="true"] { background: var(--pill-bg-active); }
+  .hero-pill.cta { background: var(--hero-cta-bg); color: var(--hero-cta-fg); font-weight: 800; }
+  .hero-pill.cta .glyph { stroke-width: 2.2; }
+
+  .theme-panel {
+    padding: 10px 12px; border-radius: 14px; background: var(--hero-panel);
+    display: flex; flex-wrap: wrap; gap: 9px; align-items: center;
+  }
+  .theme-panel[hidden] { display: none; }
+  .t-dot {
+    width: 32px; height: 32px; border-radius: 999px;
+    border: 2px solid var(--hero-dot-border); flex-shrink: 0; padding: 0;
+  }
+  .t-dot.active { box-shadow: 0 0 0 2px rgba(255, 255, 255, .95), 0 0 0 4px rgba(0, 0, 0, .35); border-color: transparent; }
+  .hero.light-text .t-dot.active { box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px rgba(26, 23, 34, .55); }
+  .t-custom-wrap {
+    position: relative; height: 32px; padding: 0 11px; border-radius: 999px;
+    background: var(--pill-bg); color: inherit; font-size: 11px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+    overflow: hidden; cursor: pointer;
+  }
+  .t-custom-wrap input[type="color"] {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    opacity: 0; cursor: pointer; border: 0; padding: 0;
+  }
+
+  .hero-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+  .hero-num {
+    font-size: 40px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.02;
+    display: flex; align-items: baseline;
+  }
+  .hero-unit { font-size: 20px; font-weight: 600; color: var(--hero-sub); margin-left: 4px; }
+  .hero-sub { font-size: 12.5px; color: var(--hero-sub); margin-top: 4px; font-weight: 500; }
+  .hero-goal { text-align: right; flex-shrink: 0; }
+  .hero-goal-val { font-size: 17px; font-weight: 800; }
+  .hero-goal-sub { font-size: 12px; color: var(--hero-sub); margin-top: 2px; font-weight: 500; }
+  .hero .bar-track { height: 9px; border-radius: 99px; background: var(--hero-track); overflow: hidden; }
+  .hero .bar-fill {
+    height: 100%; border-radius: 99px; background: var(--hero-fill);
+    transition: width 240ms ease-out; width: 0%;
+  }
+  .hero-meta {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--hero-sub); font-weight: 600;
+  }
+  .goal-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .goal-chips:empty { display: none; }
+  .goal-chip {
+    min-height: 32px; padding: 0 11px; border-radius: 999px;
+    background: var(--pill-bg); color: inherit;
+    font-size: 12px; font-weight: 700; white-space: nowrap;
+  }
+  .goal-chip.active { background: var(--hero-chip-active-bg); color: var(--hero-chip-active-fg); }
+
+  /* ---------- Cards ---------- */
+  .card {
+    background: var(--card); border-radius: 20px; padding: 16px 16px 18px;
+    display: grid; gap: 12px; box-shadow: var(--shadow); min-width: 0;
+  }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .card-title {
+    font-size: 16px; font-weight: 800; margin: 0;
+    display: flex; align-items: center; gap: 8px; letter-spacing: -0.01em;
+  }
+  .card-title .glyph { width: 20px; height: 20px; }
+  .card-sub { font-size: 12.5px; color: var(--quiet); font-weight: 600; white-space: nowrap; }
+  .saved-toast { font-size: 12px; color: var(--green); font-weight: 700; min-height: 16px; text-align: right; }
+
+  /* ---------- Water ---------- */
+  .water-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .water-cups { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; min-width: 0; }
+  .cup {
+    width: 38px; height: 44px; border-radius: 10px; background: var(--fill); color: var(--faint);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .cup.on { background: var(--green-bg); color: var(--green); }
+  .cup.on .glyph { fill: currentColor; fill-opacity: .18; }
+  .water-controls { display: flex; gap: 6px; }
+  .water-btn {
+    width: 44px; height: 44px; border-radius: 12px; background: var(--fill); color: var(--text);
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ---------- Checklist ---------- */
+  .chk-list { display: grid; gap: 2px; }
+  .chk-row {
+    width: 100%; text-align: left; min-height: 52px; padding: 8px 4px;
+    display: flex; align-items: center; gap: 12px; border-radius: 12px;
+  }
+  .chk-box {
+    width: 24px; height: 24px; border-radius: 7px; border: 1.5px solid var(--quiet);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    color: transparent;
+    transition: background 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out;
+  }
+  .chk-row.done .chk-box { background: var(--key); border-color: var(--key); color: var(--on-key); }
+  .chk-row.done .chk-text { color: var(--quiet); text-decoration: line-through; }
+  .chk-text { font-size: 15px; font-weight: 600; line-height: 1.35; }
+  .chk-hint { font-size: 12px; color: var(--quiet); margin-top: 2px; }
+
+  /* ---------- Date navigator ---------- */
+  .date-bar { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .date-arrow {
+    width: 44px; height: 44px; border-radius: 12px; background: var(--card); color: var(--text);
+    display: grid; place-items: center; flex-shrink: 0; box-shadow: var(--shadow);
+  }
+  .date-pill-btn {
+    position: relative; flex: 1; min-width: 0; min-height: 44px; padding: 0 12px;
+    border-radius: 12px; background: var(--card); box-shadow: var(--shadow);
+    display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer;
+  }
+  .date-pill-btn:focus-within { box-shadow: 0 0 0 2px var(--key); }
+  .date-pill-main { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; }
+  .date-pill-tag {
+    padding: 2px 7px; border-radius: 99px; background: var(--green-bg); color: var(--green);
+    font-size: 11.5px; font-weight: 700; flex-shrink: 0;
+  }
+  .date-pill-tag[hidden] { display: none; }
+  .date-native {
+    position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0;
+    font-size: 16px; cursor: pointer;
+  }
+  .date-return {
+    min-height: 44px; padding: 0 14px; border-radius: 12px; background: var(--key); color: var(--on-key);
+    font-size: 13px; font-weight: 700; flex-shrink: 0;
+  }
+  .date-return[hidden] { display: none; }
+
+  /* ---------- Quick food adder ---------- */
+  .final-total { display: grid; gap: 8px; padding: 13px 14px; border-radius: 16px; background: var(--fill); }
+  .final-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .final-label { font-size: 13px; font-weight: 700; color: var(--quiet); }
+  .final-est { font-weight: 600; }
+  .final-protein { font-size: 13px; font-weight: 700; color: var(--quiet); white-space: nowrap; }
+  .final-protein #foodProteinTotal { color: var(--text); font-size: 15px; font-weight: 800; }
+  .final-kcal {
+    display: flex; align-items: baseline; gap: 5px;
+    font-size: 32px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1;
+  }
+  .final-pre { font-size: 15px; font-weight: 700; color: var(--quiet); }
+  .final-unit { font-size: 14px; font-weight: 600; color: var(--quiet); }
+  .macro-track { height: 8px; border-radius: 99px; background: var(--fill); overflow: hidden; }
+  .final-total .macro-track { background: var(--fill-strong); }
+  .macro-fill {
+    height: 100%; border-radius: 99px; background: var(--green-bar);
+    width: 0%; transition: width 220ms ease-out;
+  }
+  .macro-note { font-size: 12px; color: var(--quiet); line-height: 1.45; }
+  .meal-tabs {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
+    background: var(--fill); padding: 4px; border-radius: 14px;
+  }
+  .meal-chip { min-height: 44px; border-radius: 10px; color: var(--quiet); font-size: 13.5px; font-weight: 700; }
+  .meal-chip.active { background: var(--card); color: var(--text); box-shadow: var(--tab-shadow); }
+  .mult-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .mult-label { font-size: 12px; font-weight: 700; color: var(--quiet); margin-right: 2px; }
+  .mult-chip {
+    min-height: 44px; padding: 0 13px; border-radius: 999px;
+    background: var(--fill); color: var(--quiet); font-size: 13px; font-weight: 700;
+  }
+  .mult-chip.active { background: var(--key); color: var(--on-key); }
+  .food-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .food-chip {
+    min-height: 52px; padding: 8px 12px; border-radius: 12px; background: var(--fill);
+    text-align: left; display: grid; gap: 2px; align-content: center; min-width: 0;
+  }
+  .food-chip:active { background: var(--fill-strong); }
+  .fc-name { font-size: 13px; font-weight: 700; line-height: 1.25; }
+  .fc-meta { font-size: 11.5px; color: var(--quiet); font-weight: 600; }
+  .custom-toggle {
+    min-height: 46px; border-radius: 12px; background: var(--fill); color: var(--text);
+    font-size: 13.5px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .custom-toggle .glyph { width: 15px; height: 15px; }
+  .custom-form { display: grid; gap: 8px; padding: 10px; border-radius: 14px; background: var(--fill); }
+  .custom-form[hidden] { display: none; }
+  .custom-form .field { background: var(--card); min-height: 46px; padding: 10px 12px; font-size: 14px; }
+  .custom-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; }
+  .custom-row .btn { padding: 0 16px; }
+  .food-log { display: grid; gap: 14px; }
+  .meal-group { display: grid; gap: 6px; }
+  .meal-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 2px; }
+  .meal-name { font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em; }
+  .meal-sum { font-size: 12.5px; font-weight: 700; color: var(--quiet); white-space: nowrap; }
+  .meal-items { display: grid; gap: 6px; }
+  .meal-empty { font-size: 12.5px; color: var(--quiet); padding: 2px 2px; }
+  .food-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 6px 6px 12px; border-radius: 12px; background: var(--fill); min-height: 52px;
+  }
+  .food-info { min-width: 0; display: grid; gap: 1px; }
+  .food-name { font-size: 13.5px; font-weight: 700; line-height: 1.3; }
+  .food-meta { font-size: 12px; color: var(--quiet); font-weight: 600; }
+  .food-remove {
+    width: 44px; height: 44px; border-radius: 10px; background: var(--card); color: var(--quiet);
+    display: grid; place-items: center; flex-shrink: 0;
+  }
+  .food-remove .glyph { width: 15px; height: 15px; stroke-width: 2.2; }
+  .final-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 4px 2px 0; }
+  .final-row-label { font-size: 14px; font-weight: 800; }
+  .final-row-val { font-size: 13.5px; font-weight: 800; white-space: nowrap; }
+
+  /* ---------- Meal photos ---------- */
+  .photo-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .photo-add-btn {
+    min-height: 46px; padding: 0 16px; border-radius: 12px;
+    background: var(--fill); color: var(--text); font-size: 14px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .photo-add-btn .glyph { width: 15px; height: 15px; }
+  .photo-add-btn.busy { opacity: .55; pointer-events: none; }
+  .photo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .photo-grid:empty { display: none; }
+  .photo-thumb { position: relative; aspect-ratio: 1 / 1; border-radius: 14px; overflow: hidden; background: var(--fill); }
+  .photo-open { display: block; width: 100%; height: 100%; padding: 0; }
+  .photo-open img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo-remove {
+    position: absolute; top: 5px; right: 5px; width: 30px; height: 30px; border-radius: 999px;
+    background: rgba(17, 18, 20, .74); color: #FFFFFF; display: grid; place-items: center;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .3);
+  }
+  .photo-remove::after { content: ""; position: absolute; inset: -7px; }
+  .photo-remove .glyph { width: 13px; height: 13px; stroke-width: 2.4; }
+  .photo-empty { font-size: 13px; color: var(--quiet); line-height: 1.5; }
+  .photo-privacy { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--quiet); line-height: 1.4; }
+  .photo-privacy .glyph { width: 14px; height: 14px; }
+
+  /* ---------- Inputs & buttons ---------- */
+  .input-row { display: flex; gap: 8px; }
+  .field {
+    background: var(--fill); color: var(--text); font-size: 15px;
+    min-height: 46px; padding: 10px 14px; border-radius: 12px;
+    flex: 1; min-width: 0; outline: none;
+  }
+  .field:focus { box-shadow: 0 0 0 2px var(--key); }
+  .field::placeholder { color: var(--faint); }
+  .btn {
+    background: var(--key); color: var(--on-key); font-size: 14px; font-weight: 700;
+    min-height: 46px; padding: 0 18px; border-radius: 12px; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-sub { background: var(--fill); color: var(--text); }
+
+  /* ---------- Guide ---------- */
+  .day-toggle {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
+    background: var(--fill); padding: 4px; border-radius: 14px;
+  }
+  .day-toggle button {
+    color: var(--quiet); font-size: 13.5px; font-weight: 700;
+    min-height: 44px; border-radius: 10px; padding: 4px 6px; line-height: 1.25;
+  }
+  .day-toggle button.active { background: var(--card); color: var(--text); box-shadow: var(--tab-shadow); }
+  .meal-item { display: grid; gap: 4px; padding: 11px 13px; border-radius: 12px; background: var(--fill); }
+  .meal-time { font-size: 12px; font-weight: 700; color: var(--quiet); }
+  .meal-body { font-size: 14.5px; line-height: 1.5; }
+  .rule-list { display: grid; gap: 10px; }
+  .rule-row { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; line-height: 1.5; }
+  .tag {
+    display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 99px;
+    font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 1px;
+  }
+  .tag-ok { background: var(--green-bg); color: var(--green); }
+  .tag-no { background: var(--red-bg); color: var(--red); }
+  .tag-tip { background: var(--fill); color: var(--quiet); }
+  .roadmap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .road-step { background: var(--fill); border-radius: 12px; padding: 12px 8px; text-align: center; display: grid; gap: 3px; }
+  .road-step.cur { background: var(--green-bg); }
+  .road-label { font-size: 12px; color: var(--quiet); font-weight: 600; }
+  .road-val { font-size: 18px; font-weight: 800; }
+  .road-hint {
+    font-size: 12.5px; color: var(--quiet); line-height: 1.45;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .link-btn {
+    min-height: 44px; padding: 0 14px; border-radius: 10px; background: var(--fill);
+    color: var(--text); font-size: 12.5px; font-weight: 700;
+  }
+
+  /* ---------- Weight log ---------- */
+  .chart-wrap { width: 100%; height: 170px; display: block; color: var(--text); }
+  .chart-empty {
+    min-height: 120px; display: grid; place-items: center; text-align: center;
+    font-size: 13px; color: var(--quiet); padding: 12px; background: var(--fill); border-radius: 14px;
+  }
+  .log-list { display: grid; gap: 2px; }
+  .log-row {
+    display: flex; align-items: center; justify-content: space-between;
+    min-height: 52px; padding: 6px 4px; gap: 10px;
+  }
+  .log-row + .log-row { border-top: 1px solid var(--line); }
+  .log-left { display: grid; gap: 2px; min-width: 0; }
+  .log-date { font-size: 13px; color: var(--quiet); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .log-note { font-size: 13px; color: var(--text); overflow-wrap: anywhere; }
+  .log-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .log-val { font-size: 16px; font-weight: 800; }
+  .start-tag {
+    display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 99px;
+    background: var(--green-bg); color: var(--green); font-size: 11px; font-weight: 700;
+  }
+  .del-btn {
+    width: 44px; height: 44px; border-radius: 10px; background: var(--fill); color: var(--quiet);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+
+  /* ---------- Goal settings sheet ---------- */
+  .sheet-backdrop {
+    position: fixed; inset: 0; z-index: 70; background: var(--overlay);
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  .sheet-backdrop[hidden] { display: none; }
+  .sheet {
+    width: 100%; max-width: 460px; background: var(--card); color: var(--text);
+    border-radius: 24px 24px 0 0;
+    padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
+    display: grid; gap: 12px; box-shadow: 0 -10px 40px rgba(0, 0, 0, .22);
+    max-height: 92dvh; overflow-y: auto;
+  }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .sheet-title { font-size: 18px; font-weight: 800; margin: 0; }
+  .sheet-close {
+    width: 40px; height: 40px; border-radius: 999px; background: var(--fill); color: var(--quiet);
+    display: grid; place-items: center;
+  }
+  .sheet-desc { font-size: 13px; color: var(--quiet); line-height: 1.5; margin: 0; }
+  .set-field { display: grid; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--quiet); }
+  .set-field input {
+    width: 100%; min-height: 46px; border-radius: 12px; background: var(--fill);
+    padding: 10px 14px; font-size: 16px; font-weight: 700; color: var(--text); outline: none;
+  }
+  .set-field input:focus { box-shadow: 0 0 0 2px var(--key); }
+  .set-field input::placeholder { color: var(--faint); font-weight: 500; }
+  .set-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sheet-error { font-size: 12.5px; color: var(--red); font-weight: 700; min-height: 16px; }
+  .sheet-actions { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+  .sheet-note { font-size: 12px; color: var(--quiet); display: flex; align-items: center; gap: 5px; }
+  .sheet-note .glyph { width: 14px; height: 14px; }
+
+  /* ---------- Lightbox ---------- */
+  .lightbox {
+    position: fixed; inset: 0; z-index: 80; background: var(--overlay);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+  }
+  .lightbox[hidden] { display: none; }
+  .lightbox img {
+    max-width: min(100%, 720px); max-height: 78dvh; border-radius: 16px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, .45); background: #000; display: block;
+  }
+  .lightbox-close {
+    position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 14px;
+    width: 44px; height: 44px; border-radius: 999px;
+    background: rgba(255, 255, 255, .18); color: #FFFFFF; display: grid; place-items: center;
+  }
+  .lightbox-caption { margin-top: 10px; font-size: 12.5px; color: rgba(255, 255, 255, .88); text-align: center; }
+
+  /* ---------- Responsive ---------- */
+  .two-col { display: grid; gap: 14px; }
+  @media (max-width: 380px) {
+    .date-pill-main { font-size: 13.5px; }
+    .date-pill-tag { display: none; }
+    .date-return { padding: 0 11px; }
+  }
+  @media (min-width: 600px) {
+    .sheet-backdrop { align-items: center; padding: 20px; }
+    .sheet { border-radius: 24px; padding-bottom: 20px; }
+  }
+  @media (min-width: 520px) {
+    .food-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (min-width: 680px) {
+    html[data-wide] .two-col { grid-template-columns: 1fr 1fr; align-items: start; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Inline SVG sprite (no external images) -->
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+  <defs>
+    <symbol id="glyph-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="glyph-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="glyph-droplet" viewBox="0 0 24 24"><path d="M12 3.2c3.1 4 5.8 7 5.8 10.4a5.8 5.8 0 0 1-11.6 0C6.2 10.2 8.9 7.2 12 3.2z"/></symbol>
+    <symbol id="glyph-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="glyph-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V5.2c0-.7.5-1.2 1.2-1.2h2.6c.7 0 1.2.5 1.2 1.2V7M6.5 7l.9 11.3c.1.9.8 1.7 1.8 1.7h5.6c1 0 1.7-.8 1.8-1.7L17.5 7M10 11v5.5M14 11v5.5"/></symbol>
+    <symbol id="glyph-trending-down" viewBox="0 0 24 24"><path d="M3.5 7.5l6 6 4-4 7 7"/><path d="M15.5 16.5h5v-5"/></symbol>
+    <symbol id="glyph-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4.2L15.8 5a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.2 19 4 20z"/><path d="M13.8 6.8l3.4 3.4"/></symbol>
+    <symbol id="glyph-chart-bar" viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></symbol>
+    <symbol id="glyph-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v3.5M15.5 3.5v3.5"/></symbol>
+    <symbol id="glyph-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.2M12 19v2.2M4.5 4.5l1.6 1.6M17.9 17.9l1.6 1.6M2.8 12H5M19 12h2.2M4.5 19.5l1.6-1.6M17.9 6.1l1.6-1.6"/></symbol>
+    <symbol id="glyph-moon" viewBox="0 0 24 24"><path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8.2 8.2 0 1 0 9.7 9.7z"/></symbol>
+    <symbol id="glyph-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="glyph-chevron-left" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></symbol>
+    <symbol id="glyph-chevron-right" viewBox="0 0 24 24"><path d="M9.5 5.5L16 12l-6.5 6.5"/></symbol>
+    <symbol id="glyph-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+    <symbol id="glyph-palette" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.4-1.2-.3-.4-.4-.8-.4-1.2 0-1 .8-1.8 1.8-1.8h2.2a3.3 3.3 0 0 0 3.3-3.3C20.5 6.8 16.7 3.5 12 3.5z"/><circle cx="8" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="16" cy="9.5" r="1.1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="glyph-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+
+    <symbol id="pic-water" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="14" fill="#E6F4FF"/>
+      <path d="M10 9h12l-1.6 13.2a3 3 0 0 1-3 2.6h-2.8a3 3 0 0 1-3-2.6L10 9z" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M11.3 15.5h9.4l-1.1 6.7a2 2 0 0 1-2 1.6h-3.2a2 2 0 0 1-2-1.6l-1.1-6.7z" fill="#7DD3FC"/>
+      <circle cx="23" cy="9" r="3.6" fill="#FDE68A" stroke="#F59E0B" stroke-width="1.2"/>
+      <path d="M23 6.4v5.2M20.4 9h5.2" stroke="#F59E0B" stroke-width="1" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="pic-salad" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="14" fill="#E4F7EA"/>
+      <ellipse cx="11" cy="13" rx="4.4" ry="6" transform="rotate(-28 11 13)" fill="#4ADE80"/>
+      <ellipse cx="20.5" cy="12.5" rx="4.2" ry="5.8" transform="rotate(26 20.5 12.5)" fill="#22C55E"/>
+      <ellipse cx="16" cy="11.5" rx="4" ry="6.2" fill="#16A34A"/>
+      <circle cx="11.5" cy="15" r="2.2" fill="#EF4444"/>
+      <circle cx="21" cy="15.5" r="2" fill="#FACC15"/>
+      <path d="M5.5 16h21a10.5 10.5 0 0 1-21 0z" fill="#FFFFFF" stroke="#0F9D6B" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M10 26.5h12" stroke="#0F9D6B" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="pic-shaker" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="14" fill="#EDE9FE"/>
+      <rect x="12" y="5.5" width="8" height="4" rx="1.6" fill="#8B5CF6"/>
+      <path d="M12 10.5h8l1.8 13.2a2.5 2.5 0 0 1-2.5 2.8h-6.6a2.5 2.5 0 0 1-2.5-2.8L12 10.5z" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M11.4 17h9.2l-0.9 6.7a1.6 1.6 0 0 1-1.6 1.3h-4.2a1.6 1.6 0 0 1-1.6-1.3L11.4 17z" fill="#C4B5FD"/>
+    </symbol>
+    <symbol id="pic-swimcap" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="14" fill="#E0F2FE"/>
+      <path d="M6 19.5c0-6.5 4.2-11.5 10-11.5s10 5 10 11.5c0 1.4-1.1 2.5-2.5 2.5h-15A2.5 2.5 0 0 1 6 19.5z" fill="#38BDF8" stroke="#0284C7" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M10 18.5c1.8-2 4-3 6-3s4.2 1 6 3" stroke="#E0F2FE" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+      <path d="M16 8v5" stroke="#0284C7" stroke-width="1.4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="pic-bowl" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="14" fill="#FFF4E5"/>
+      <ellipse cx="12" cy="14.5" rx="3.6" ry="2.4" fill="#FBBF24"/>
+      <ellipse cx="19.5" cy="14.5" rx="4" ry="2.6" fill="#F87171"/>
+      <path d="M6 16h20a10 10 0 0 1-20 0z" fill="#FFFFFF" stroke="#D97706" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M10.5 24.5h11" stroke="#D97706" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="pic-camera" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="14" fill="#FFE8EC"/>
+      <path d="M7 11.5c0-1.4 1.1-2.5 2.5-2.5h2l1.4-2.1c.4-.6 1-.9 1.7-.9h3c.7 0 1.3.3 1.7.9l1.4 2.1h2c1.4 0 2.5 1.1 2.5 2.5v8.5c0 1.4-1.1 2.5-2.5 2.5h-13c-1.4 0-2.5-1.1-2.5-2.5v-8.5z" fill="#FFFFFF" stroke="#F0658A" stroke-width="1.6" stroke-linejoin="round"/>
+      <circle cx="16" cy="15.5" r="4.2" fill="#FBCFE0" stroke="#F0658A" stroke-width="1.6"/>
+      <circle cx="16" cy="15.5" r="1.8" fill="#F0658A"/>
+      <circle cx="22.2" cy="11" r="1" fill="#F0658A"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header class="top-row">
+    <div class="title-wrap">
+      <img class="app-logo" src="icons/icon-192.png" alt="">
+      <h1 class="page-title">다이어트 수첩</h1>
+    </div>
+    <div class="date-pill" id="todayLabel"></div>
+  </header>
+
+  <div class="seg" role="tablist" aria-label="화면 전환">
+    <button type="button" id="tab-today" class="active" role="tab" aria-selected="true">오늘 체크</button>
+    <button type="button" id="tab-guide" role="tab" aria-selected="false">식단 가이드</button>
+    <button type="button" id="tab-log" role="tab" aria-selected="false">체중 기록</button>
+  </div>
+
+  <!-- Hero summary -->
+  <section class="hero light-text" id="heroCard" aria-label="체중 진행 상황">
+    <div class="hero-head">
+      <div class="hero-label" id="heroLabel">시작 전</div>
+      <div class="hero-controls">
+        <button type="button" class="hero-pill" id="themeToggle" aria-expanded="false" aria-controls="themePanel">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-palette"></use></svg><span>테마</span>
+        </button>
+        <button type="button" class="hero-pill" id="modeToggle" aria-label="다크 모드로 바꾸기">
+          <svg class="glyph" id="modeIcon" aria-hidden="true"><use href="#glyph-moon"></use></svg><span id="modeText">다크</span>
+        </button>
+        <button type="button" class="hero-pill cta" id="goalBtn">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-sliders"></use></svg><span>목표 설정</span>
+        </button>
+      </div>
+    </div>
+    <div class="theme-panel" id="themePanel" hidden aria-label="홈 카드 테마 선택"></div>
+    <div class="hero-top">
+      <div>
+        <div class="hero-num"><span id="curWeightText">—</span><span class="hero-unit" id="heroUnit">kg</span></div>
+        <div class="hero-sub" id="heroSub">시작 체중을 입력해 주세요</div>
+      </div>
+      <div class="hero-goal">
+        <div class="hero-goal-val" id="goalLabel">목표 미설정</div>
+        <div class="hero-goal-sub" id="remainLabel">목표 설정을 눌러 주세요</div>
+      </div>
+    </div>
+    <div class="bar-track"><div class="bar-fill" id="progressBar"></div></div>
+    <div class="hero-meta">
+      <span id="deltaLabel">목표 설정을 누르면 진행률이 나타나요</span>
+      <div class="goal-chips" id="goalChips"></div>
+    </div>
+  </section>
+
+  <!-- VIEW: TODAY -->
+  <div id="view-today" class="view" style="display:grid;gap:14px;">
+
+    <!-- Date navigator -->
+    <div class="date-bar" role="group" aria-label="기록 날짜 선택">
+      <button type="button" class="date-arrow" id="datePrev" aria-label="이전 날짜">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg>
+      </button>
+      <label class="date-pill-btn" for="dateInput">
+        <span class="date-pill-main" id="dateMain" aria-hidden="true"></span>
+        <span class="date-pill-tag" id="dateTag" aria-hidden="true">오늘</span>
+        <input type="date" class="date-native" id="dateInput" aria-label="기록 날짜 고르기">
+      </label>
+      <button type="button" class="date-arrow" id="dateNext" aria-label="다음 날짜">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+      </button>
+      <button type="button" class="date-return" id="dateToday" hidden>오늘</button>
+    </div>
+
+    <!-- Water -->
+    <section class="card" aria-label="물 마시기">
+      <div class="card-head">
+        <h2 class="card-title"><svg class="pic" aria-hidden="true"><use href="#pic-water"></use></svg>물 마시기</h2>
+        <span class="card-sub" id="waterText">0 / 8잔</span>
+      </div>
+      <div class="water-row">
+        <div class="water-cups" id="waterCups"></div>
+        <div class="water-controls">
+          <button type="button" class="water-btn" id="waterMinus" aria-label="물 한 잔 빼기"><svg class="glyph" aria-hidden="true"><use href="#glyph-minus"></use></svg></button>
+          <button type="button" class="water-btn" id="waterPlus" aria-label="물 한 잔 더하기"><svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick food adder -->
+    <section class="card" aria-label="식단 칼로리와 단백질 합산">
+      <div class="card-head">
+        <h2 class="card-title"><svg class="pic" aria-hidden="true"><use href="#pic-bowl"></use></svg>식단 칼로리 · 단백질</h2>
+        <span class="saved-toast" id="foodToast" role="status" aria-live="polite"></span>
+      </div>
+      <div class="final-total" role="group" aria-label="하루 최종 합계">
+        <div class="final-head">
+          <span class="final-label">최종 합계 <span class="final-est">(추정)</span></span>
+          <span class="final-protein">단백질 <span id="foodProteinTotal">0</span><span class="final-unit"> / 60g</span></span>
+        </div>
+        <div class="final-kcal"><span class="final-pre">총</span><span id="foodKcalTotal">0</span><span class="final-unit">kcal</span></div>
+        <div class="macro-track" role="progressbar" aria-label="단백질 목표 진행률" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0" id="proteinTrack"><div class="macro-fill" id="proteinBar"></div></div>
+        <div class="macro-note" id="foodHint">먹은 음식을 누르면 칼로리·단백질이 자동으로 더해져요. 과일·채소 양은 실제와 다를 수 있어요.</div>
+      </div>
+      <div class="meal-tabs" id="mealTabs" role="group" aria-label="끼니 선택"></div>
+      <div class="mult-row" id="foodMult" role="group" aria-label="음식 양 배수 선택">
+        <span class="mult-label">양</span>
+        <button type="button" class="mult-chip" data-mult="0.5" aria-pressed="false">×0.5</button>
+        <button type="button" class="mult-chip active" data-mult="1" aria-pressed="true">×1</button>
+        <button type="button" class="mult-chip" data-mult="1.5" aria-pressed="false">×1.5</button>
+        <button type="button" class="mult-chip" data-mult="2" aria-pressed="false">×2</button>
+      </div>
+      <div class="food-grid" id="foodGrid"></div>
+      <button type="button" class="custom-toggle" id="customToggle" aria-expanded="false" aria-controls="customForm">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg><span id="customToggleText">직접 입력</span>
+      </button>
+      <div class="custom-form" id="customForm" hidden>
+        <input class="field" id="customName" type="text" placeholder="음식 이름 (예: 김치찌개)" maxlength="24" autocomplete="off" aria-label="음식 이름">
+        <div class="custom-row">
+          <input class="field" id="customKcal" type="number" inputmode="numeric" min="0" max="5000" step="10" placeholder="kcal" aria-label="칼로리">
+          <input class="field" id="customProtein" type="number" inputmode="decimal" min="0" max="300" step="0.1" placeholder="단백질(g)" aria-label="단백질 g">
+          <button type="button" class="btn" id="customAddBtn">추가</button>
+        </div>
+      </div>
+      <div class="food-log" id="foodLog"></div>
+      <div class="final-row" id="foodTotalRow">
+        <span class="final-row-label">최종 합계 (추정)</span>
+        <span class="final-row-val" id="foodTotalLine">총 0 kcal · 단백질 0g</span>
+      </div>
+    </section>
+
+    <!-- Meal photos -->
+    <section class="card" aria-label="식단 사진 기록">
+      <div class="card-head">
+        <h2 class="card-title"><svg class="pic" aria-hidden="true"><use href="#pic-camera"></use></svg>사진 기록</h2>
+        <span class="card-sub" id="photoCount">0장</span>
+      </div>
+      <div class="photo-actions">
+        <label class="photo-add-btn" id="photoAddBtn" for="photoInput" role="button" tabindex="0">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>사진 추가
+        </label>
+        <span class="saved-toast" id="photoToast" role="status" aria-live="polite"></span>
+      </div>
+      <input type="file" id="photoInput" class="sr-only" accept="image/*" multiple>
+      <div class="photo-grid" id="photoGrid"></div>
+      <div class="photo-empty" id="photoEmpty">식단 사진을 찍어 두면 여기에 모여요.</div>
+      <div class="photo-privacy"><svg class="glyph" aria-hidden="true"><use href="#glyph-lock"></use></svg>이 폰에만 저장돼요 · 최대 640px로 줄여서 보관</div>
+    </section>
+
+    <!-- Checklist -->
+    <section class="card" aria-label="오늘 체크리스트">
+      <div class="card-head">
+        <h2 class="card-title"><svg class="pic" aria-hidden="true"><use href="#pic-salad"></use></svg><span id="chkTitle">오늘 체크리스트</span></h2>
+        <span class="card-sub" id="chkCount">0 / 6</span>
+      </div>
+      <div class="chk-list" id="chkList"></div>
+    </section>
+
+    <!-- Weight entry -->
+    <section class="card" aria-label="오늘 체중 기록">
+      <div class="card-head">
+        <h2 class="card-title"><svg class="glyph" aria-hidden="true"><use href="#glyph-trending-down"></use></svg><span id="weightTitle">오늘 체중 기록</span></h2>
+        <span class="saved-toast" id="weightToast" role="status" aria-live="polite"></span>
+      </div>
+      <div class="input-row">
+        <input class="field" id="weightInput" type="number" inputmode="decimal" step="0.1" min="30" max="250" placeholder="예: 68.5" aria-label="오늘 체중 kg">
+        <button type="button" class="btn" id="saveWeightBtn">저장</button>
+      </div>
+    </section>
+
+    <!-- Note -->
+    <section class="card" aria-label="오늘 메모">
+      <div class="card-head">
+        <h2 class="card-title"><svg class="glyph" aria-hidden="true"><use href="#glyph-pencil"></use></svg><span id="noteTitle">오늘 먹은 것 · 메모</span></h2>
+        <span class="saved-toast" id="noteToast" role="status" aria-live="polite"></span>
+      </div>
+      <div class="input-row">
+        <input class="field" id="noteInput" type="text" placeholder="예: 점심 계란밥, 수영 후 쉐이크" maxlength="120" aria-label="오늘 메모">
+        <button type="button" class="btn btn-sub" id="saveNoteBtn">저장</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- VIEW: GUIDE -->
+  <div id="view-guide" class="view hidden" style="display:grid;gap:14px;">
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title"><svg class="pic" aria-hidden="true"><use href="#pic-salad"></use></svg>하루 식단 패턴</h2>
+      </div>
+      <div class="day-toggle" role="tablist" aria-label="요일별 식단">
+        <button type="button" id="guide-mon" class="active" role="tab" aria-selected="true">월 (수영+알바)</button>
+        <button type="button" id="guide-swim" role="tab" aria-selected="false">수·금 (수영)</button>
+        <button type="button" id="guide-sat" role="tab" aria-selected="false">토 (12~22 알바)</button>
+        <button type="button" id="guide-off" role="tab" aria-selected="false">쉬는 날</button>
+      </div>
+      <div id="guideMeals" style="display:grid;gap:8px;"></div>
+    </section>
+
+    <div class="two-col">
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">라면 · 과자 규칙</h2>
+        </div>
+        <div class="rule-list">
+          <div class="rule-row"><span class="tag tag-ok">라면</span><span>주 1회 OK! 계란 1~2개 넣고 국물은 반 이상 남기기. 평소엔 컵누들·건면으로 대체.</span></div>
+          <div class="rule-row"><span class="tag tag-ok">과자</span><span>큰 봉지째 먹지 말고 작은 그릇에 덜어 먹기! 입 심심할 땐 제로 탄산·곤약젤리·팝콘 소포장.</span></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title"><svg class="pic" aria-hidden="true"><use href="#pic-shaker"></use></svg>음료 · 운동 팁</h2>
+        </div>
+        <div class="rule-list">
+          <div class="rule-row"><span class="tag tag-ok">OK</span><span>물 · 아메리카노 · 얼그레이 차 · 운동 후 단백질 쉐이크</span></div>
+          <div class="rule-row"><span class="tag tag-tip">운동</span><span>가끔 마시는 이온음료는 파워에이드 제로 · 링티 제로 레몬/라임 · 이온워터</span></div>
+          <div class="rule-row"><span class="tag tag-no">패스</span><span>가공 복숭아 향 음료</span></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title"><svg class="pic" aria-hidden="true"><use href="#pic-swimcap"></use></svg>목표 로드맵</h2>
+        <span class="card-sub">한 달 2~3kg 페이스</span>
+      </div>
+      <div class="roadmap">
+        <div class="road-step" id="roadStart"><span class="road-label">시작</span><span class="road-val" id="roadStartVal">—</span></div>
+        <div class="road-step" id="roadGoal1"><span class="road-label">1차 목표</span><span class="road-val" id="roadGoal1Val">—</span></div>
+        <div class="road-step" id="roadGoal2"><span class="road-label">2차 목표</span><span class="road-val" id="roadGoal2Val">—</span></div>
+      </div>
+      <div class="road-hint" id="roadHint">
+        <span>목표 설정에서 시작 체중과 목표를 정하면 여기에 표시돼요.</span>
+        <button type="button" class="link-btn" id="roadSettingsBtn">목표 설정</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- VIEW: LOG -->
+  <div id="view-log" class="view hidden" style="display:grid;gap:14px;">
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title"><svg class="glyph" aria-hidden="true"><use href="#glyph-chart-bar"></use></svg>체중 변화</h2>
+        <span class="card-sub" id="logCount">0개 기록</span>
+      </div>
+      <svg class="chart-wrap" id="weightChart" viewBox="0 0 360 160" role="img" aria-label="체중 변화 그래프"></svg>
+      <div class="chart-empty hidden" id="chartEmpty">체중을 기록하면 변화 그래프가 그려져요.</div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title"><svg class="glyph" aria-hidden="true"><use href="#glyph-calendar"></use></svg>날짜별 기록</h2>
+      </div>
+      <div class="log-list" id="logList"></div>
+    </section>
+  </div>
+</div>
+
+<!-- Goal settings sheet -->
+<div class="sheet-backdrop" id="settingsBackdrop" hidden>
+  <form class="sheet" id="settingsForm" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" novalidate>
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="settingsTitle">목표 설정</h2>
+      <button type="button" class="sheet-close" id="settingsClose" aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+    </div>
+    <p class="sheet-desc">시작 체중과 목표를 입력하면 진행률과 로드맵이 자동으로 채워져요.</p>
+    <label class="set-field">
+      <span>시작 체중 (kg)</span>
+      <input id="setStart" type="number" inputmode="decimal" step="0.1" min="30" max="250" placeholder="예: 70.0" autocomplete="off">
+    </label>
+    <div class="set-grid">
+      <label class="set-field">
+        <span>1차 목표 (kg)</span>
+        <input id="setGoal1" type="number" inputmode="decimal" step="0.1" min="30" max="250" placeholder="예: 65.0" autocomplete="off">
+      </label>
+      <label class="set-field">
+        <span>2차 목표 (kg)</span>
+        <input id="setGoal2" type="number" inputmode="decimal" step="0.1" min="30" max="250" placeholder="선택" autocomplete="off">
+      </label>
+    </div>
+    <div class="sheet-error" id="settingsError" role="alert"></div>
+    <div class="sheet-actions">
+      <button type="button" class="btn btn-sub" id="settingsCancel">취소</button>
+      <button type="submit" class="btn" id="settingsSave">저장</button>
+    </div>
+    <div class="sheet-note"><svg class="glyph" aria-hidden="true"><use href="#glyph-lock"></use></svg>입력한 값은 이 기기에만 저장돼요.</div>
+  </form>
+</div>
+
+<!-- Photo lightbox -->
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+  <button type="button" class="lightbox-close" id="lightboxClose" aria-label="사진 닫기"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>
+  <img id="lightboxImg" alt="식단 사진">
+  <div class="lightbox-caption" id="lightboxCaption"></div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ---------- Storage helpers ---------- */
+  const store = {
+    get(k) { try { return window.localStorage.getItem(k); } catch (_) { return null; } },
+    set(k, v) { try { window.localStorage.setItem(k, v); return true; } catch (_) { return false; } },
+    remove(k) { try { window.localStorage.removeItem(k); } catch (_) {} },
+    keys() {
+      try {
+        const out = [];
+        for (let i = 0; i < window.localStorage.length; i++) out.push(window.localStorage.key(i));
+        return out;
+      } catch (_) { return []; }
+    }
+  };
+  function savePhotosRaw(date, list) {
+    try { window.localStorage.setItem(`diet:photos:${date}`, JSON.stringify(list)); return true; }
+    catch (_) { return false; }
+  }
+
+  const $ = (id) => document.getElementById(id);
+  const pad = (n) => String(n).padStart(2, "0");
+  const now = new Date();
+  const TODAY = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+  $("todayLabel").textContent = `${now.getMonth() + 1}월 ${now.getDate()}일 (${WEEKDAYS[now.getDay()]})`;
+
+  /* ---------- Selected date (daily view) ---------- */
+  function isDateStr(s) { return typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s); }
+  function dateObj(dateStr) {
+    const p = dateStr.split("-").map(Number);
+    return new Date(p[0], p[1] - 1, p[2], 12);
+  }
+  function fmtDateStr(d) {
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+  function shiftDate(dateStr, delta) {
+    const d = dateObj(dateStr);
+    d.setDate(d.getDate() + delta);
+    return fmtDateStr(d);
+  }
+  function fullDateLabel(dateStr) {
+    const d = dateObj(dateStr);
+    return `${dateStr} (${WEEKDAYS[d.getDay()]})`;
+  }
+  function shortDateLabel(dateStr) {
+    const d = dateObj(dateStr);
+    return `${d.getMonth() + 1}월 ${d.getDate()}일`;
+  }
+  let selectedDate = TODAY;
+
+  const PROTEIN_TARGET = 60;
+  const PHOTO_MAX = 640;
+  const PHOTO_QUALITY = 0.68;
+
+  const HERO_THEMES = [
+    { id: "lavender", label: "라벤더", swatch: "#DCD0FF", bg: "linear-gradient(135deg, #F1EBFF 0%, #D3C2FF 100%)", light: true },
+    { id: "pink", label: "소프트 핑크", swatch: "#F7BFDA", bg: "linear-gradient(135deg, #FFE7F2 0%, #F7BED9 100%)", light: true },
+    { id: "butter", label: "버터 옐로우", swatch: "#F8DF7A", bg: "linear-gradient(135deg, #FFF6C7 0%, #F8DF7A 100%)", light: true },
+    { id: "mint", label: "민트", swatch: "#B4EAD6", bg: "linear-gradient(135deg, #E0FAF0 0%, #B4EAD6 100%)", light: true },
+    { id: "deepgreen", label: "딥그린", swatch: "#1B5C43", bg: "linear-gradient(135deg, #1B5C43 0%, #0B3327 100%)", light: false },
+    { id: "navy", label: "네이비", swatch: "#23407F", bg: "linear-gradient(135deg, #23407F 0%, #0E1B3C 100%)", light: false }
+  ];
+
+  const CHECK_ITEMS = [
+    { id: "water", text: "물 1.5L 이상 마시기", hint: "위의 물 잔 8잔 채우면 달성!" },
+    { id: "protein", text: "밥은 절반, 단백질 먼저 먹기", hint: "계란·닭가슴살·두부·고기" },
+    { id: "snack", text: "라면·과자 규칙 지키기", hint: "봉지째 X · 라면 국물 반만" },
+    { id: "night", text: "야식(자기 3시간 전) 패스하기", hint: "배고프면 물이나 따뜻한 차" },
+    { id: "move", text: "수영 또는 15분 이상 걷기", hint: "관절 편한 수영은 최고!" },
+    { id: "shake", text: "운동 후 단백질 쉐이크 챙기기", hint: "쉬는 날엔 가벼운 간식으로 대체 OK" }
+  ];
+
+  const GUIDE_DATA = {
+    mon: [
+      { time: "07:30~08:10 · 수영 직후 (짐 놓고 바로 출근)", body: "단백질 쉐이크 + 삶은 계란 1~2개 or 바나나! 빈속으로 바로 알바 가면 오후에 폭식 터지기 쉬워요." },
+      { time: "점심 (알바 중 · 든든하게)", body: "일반식 밥 2/3 공기 + 고기·계란·두부 같은 단백질 반찬 위주" },
+      { time: "16~17시 · 퇴근 직후 (입 막기)", body: "물 · 아메리카노 · 얼그레이 차 + 배고프면 그릭요거트 or 삶은 계란 1개" },
+      { time: "저녁 18~20시 (가볍게)", body: "밥 반 공기 이하 + 단백질·채소 위주 (그릭요거트+계란+과일·채소 조합도 딱 좋아요!)" }
+    ],
+    swim: [
+      { time: "07:30~08:10 · 새벽 수영 직후 (06:30~07:30)", body: "단백질 쉐이크 (or 삶은 계란 2개 + 물 · 제로 이온음료)" },
+      { time: "오후 2~4시 · 첫 끼 (든든하게)", body: "일반식 밥 반 공기 + 단백질(계란·닭가슴살·살코기·두부·생선) + 채소·김치" },
+      { time: "저녁 (자기 3시간 전까지)", body: "가볍게! 그릭요거트+계란+사과/토마토, 두부면, 컵누들+계란, 순두부찌개(밥 X) 중 하나" }
+    ],
+    sat: [
+      { time: "11:00~11:40 · 출근 전", body: "가볍게 요기 + 물 한 컵 (삶은 계란 1개 or 바나나/쉐이크) — 빈속 10시간 버티기 금지!" },
+      { time: "15~16시 · 알바 중간 첫 끼", body: "삼각김밥+계란/닭가슴살, 도시락, 일반식 밥 반 공기+단백질 등 가볍고 든든하게" },
+      { time: "18시 전후 · 저녁 도시락 (베스트 조합!)", body: "삶은 계란 2개 + 작은 고구마 + 슬라이스 치즈 + 무가당 그릭요거트 + 당근·파프리카·사과" },
+      { time: "22:00 퇴근 후 · 밤 방어", body: "물이나 따뜻한 얼그레이 차로 마무리! 너무 배고프면 삶은 계란 1개만 딱 먹고 야식 패스" }
+    ],
+    off: [
+      { time: "오후 3~4시 · 첫 끼 (든든하게)", body: "일반식 밥 반 공기 + 단백질(계란·닭가슴살·살코기·두부·생선) + 채소·김치" },
+      { time: "중간 간식 (필요할 때만)", body: "아메리카노나 얼그레이 차 + 삶은 계란 1~2개 or 그릭요거트 or 과일 조금" },
+      { time: "늦은 저녁 (자기 3시간 전까지)", body: "가볍게! 두부면·컵누들+계란, 닭가슴살 샐러드, 순두부찌개(밥 X), 단백질 쉐이크 중 하나" }
+    ]
+  };
+
+  const FOOD_PRESETS = [
+    { id: "egg", name: "삶은 계란 1개", kcal: 75, p: 6.3 },
+    { id: "sweetpotato", name: "고구마(작은) 1개", kcal: 120, p: 1.5 },
+    { id: "greekyogurt", name: "하이그릭요거트 80g", kcal: 60, p: 5.6 },
+    { id: "cheese", name: "슬라이스 치즈 1장", kcal: 60, p: 3.5 },
+    { id: "chicken", name: "닭가슴살 100g", kcal: 110, p: 23 },
+    { id: "shake", name: "단백질 쉐이크 1회", kcal: 150, p: 20 },
+    { id: "ricehalf", name: "밥 반 공기", kcal: 150, p: 3 },
+    { id: "rice", name: "밥 한 공기", kcal: 300, p: 6 },
+    { id: "triangle", name: "삼각김밥 1개", kcal: 185, p: 4 },
+    { id: "dumpling", name: "만두 3개", kcal: 170, p: 6 },
+    { id: "apple", name: "사과 반 개", kcal: 50, p: 0.3 },
+    { id: "tomato", name: "방울토마토/채소", kcal: 35, p: 1 }
+  ];
+
+  const MEALS = [
+    { key: "breakfast", label: "아침" },
+    { key: "lunch", label: "점심" },
+    { key: "dinner", label: "저녁" },
+    { key: "snack", label: "간식" }
+  ];
+  const MEAL_KEYS = MEALS.map((m) => m.key);
+  function normalizeMeal(v) { return MEAL_KEYS.indexOf(v) !== -1 ? v : "snack"; }
+  function defaultMealForNow() {
+    const h = new Date().getHours();
+    if (h < 11) return "breakfast";
+    if (h < 15) return "lunch";
+    if (h < 21) return "dinner";
+    return "snack";
+  }
+  function mealLabel(key) {
+    const m = MEALS.find((x) => x.key === normalizeMeal(key));
+    return m ? m.label : "간식";
+  }
+
+  /* ---------- Small helpers ---------- */
+  const fmt1 = (v) => {
+    const r = Math.round(v * 10) / 10;
+    return Number.isInteger(r) ? String(r) : r.toFixed(1);
+  };
+  function toast(id, msg, ms) {
+    const el = $(id);
+    if (!el) return;
+    el.textContent = msg;
+    if (el._timer) clearTimeout(el._timer);
+    if (msg) el._timer = setTimeout(() => { if (el.textContent === msg) el.textContent = ""; }, ms || 2200);
+  }
+
+  /* ---------- Hero theme picker ---------- */
+  const HERO_DARK_TEXT = [26, 23, 34];
+  const HERO_WHITE_TEXT = [255, 255, 255];
+  function hexToRgb(hex) {
+    const clean = String(hex || "").replace("#", "");
+    if (!/^[0-9a-fA-F]{6}$/.test(clean)) return null;
+    return [parseInt(clean.slice(0, 2), 16), parseInt(clean.slice(2, 4), 16), parseInt(clean.slice(4, 6), 16)];
+  }
+  function srgbToLin(v) {
+    const n = v / 255;
+    return n <= 0.03928 ? n / 12.92 : Math.pow((n + 0.055) / 1.055, 2.4);
+  }
+  function relLumRgb(rgb) {
+    return 0.2126 * srgbToLin(rgb[0]) + 0.7152 * srgbToLin(rgb[1]) + 0.0722 * srgbToLin(rgb[2]);
+  }
+  function contrastRatio(rgbA, rgbB) {
+    const la = relLumRgb(rgbA), lb = relLumRgb(rgbB);
+    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+  }
+  function blendRgb(fg, bg, alpha) {
+    return [0, 1, 2].map((i) => Math.round(fg[i] * alpha + bg[i] * (1 - alpha)));
+  }
+  function isLightHex(hex) {
+    const rgb = hexToRgb(hex);
+    if (!rgb) return false;
+    return contrastRatio(HERO_DARK_TEXT, rgb) >= contrastRatio(HERO_WHITE_TEXT, rgb);
+  }
+  function customSubNeedsSolid(hex, light) {
+    const rgb = hexToRgb(hex);
+    if (!rgb) return false;
+    const fg = light ? HERO_DARK_TEXT : HERO_WHITE_TEXT;
+    return contrastRatio(blendRgb(fg, rgb, 0.82), rgb) < 4.5;
+  }
+  function getSavedTheme() {
+    const raw = store.get("diet:theme");
+    if (!raw) return "lavender";
+    if (raw.indexOf("custom:") === 0) {
+      return /^#[0-9a-fA-F]{6}$/.test(raw.slice(7)) ? raw : "lavender";
+    }
+    return HERO_THEMES.some((t) => t.id === raw) ? raw : "lavender";
+  }
+  function refreshThemeUI() {
+    const saved = getSavedTheme();
+    const hero = $("heroCard");
+    if (saved.indexOf("custom:") === 0) {
+      const hex = saved.slice(7);
+      const light = isLightHex(hex);
+      hero.style.background = hex;
+      hero.classList.toggle("light-text", light);
+      hero.classList.toggle("solid-sub", customSubNeedsSolid(hex, light));
+    } else {
+      const t = HERO_THEMES.find((x) => x.id === saved) || HERO_THEMES[0];
+      hero.style.background = t.bg;
+      hero.classList.toggle("light-text", !!t.light);
+      hero.classList.toggle("solid-sub", false);
+    }
+    document.querySelectorAll("#themePanel .t-dot").forEach((el) => {
+      el.classList.toggle("active", el.dataset.themeId === saved);
+    });
+  }
+  function buildThemePanel() {
+    const panel = $("themePanel");
+    panel.innerHTML = "";
+    HERO_THEMES.forEach((t) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "t-dot";
+      btn.dataset.themeId = t.id;
+      btn.style.background = t.swatch;
+      btn.title = t.label;
+      btn.setAttribute("aria-label", `${t.label} 테마`);
+      btn.addEventListener("click", () => { store.set("diet:theme", t.id); refreshThemeUI(); });
+      panel.appendChild(btn);
+    });
+    const customWrap = document.createElement("label");
+    customWrap.className = "t-custom-wrap";
+    customWrap.textContent = "직접 색";
+    const picker = document.createElement("input");
+    picker.type = "color";
+    const saved = getSavedTheme();
+    picker.value = saved.indexOf("custom:") === 0 ? saved.slice(7) : "#DCD0FF";
+    picker.setAttribute("aria-label", "홈 카드 색 직접 고르기");
+    picker.addEventListener("input", () => { store.set("diet:theme", `custom:${picker.value}`); refreshThemeUI(); });
+    customWrap.appendChild(picker);
+    panel.appendChild(customWrap);
+    refreshThemeUI();
+  }
+  $("themeToggle").addEventListener("click", () => {
+    const panel = $("themePanel");
+    const nextOpen = panel.hidden;
+    panel.hidden = !nextOpen;
+    $("themeToggle").setAttribute("aria-expanded", String(nextOpen));
+  });
+
+  /* ---------- Light / Dark mode ---------- */
+  const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  function getMode() {
+    const m = store.get("diet:mode");
+    if (m === "light" || m === "dark") return m;
+    return mq && mq.matches ? "dark" : "light";
+  }
+  function applyMode() {
+    const mode = getMode();
+    document.documentElement.setAttribute("data-theme", mode);
+    const meta = $("themeColorMeta");
+    if (meta) meta.setAttribute("content", mode === "dark" ? "#0F1013" : "#F5F6F8");
+    const useEl = document.querySelector("#modeIcon use");
+    if (useEl) {
+      const icon = mode === "light" ? "#glyph-moon" : "#glyph-sun";
+      useEl.setAttribute("href", icon);
+      useEl.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", icon);
+    }
+    $("modeText").textContent = mode === "light" ? "다크" : "라이트";
+    $("modeToggle").setAttribute("aria-label", mode === "light" ? "다크 모드로 바꾸기" : "라이트 모드로 바꾸기");
+  }
+  $("modeToggle").addEventListener("click", () => {
+    store.set("diet:mode", getMode() === "light" ? "dark" : "light");
+    applyMode();
+  });
+  if (mq) {
+    const onSchemeChange = () => { if (!store.get("diet:mode")) applyMode(); };
+    if (mq.addEventListener) mq.addEventListener("change", onSchemeChange);
+    else if (mq.addListener) mq.addListener(onSchemeChange);
+  }
+
+  /* ---------- Goals & weights ---------- */
+  function numInRange(raw, min, max) {
+    if (raw === null || raw === undefined || String(raw).trim() === "") return null;
+    const v = Number(raw);
+    if (!Number.isFinite(v) || v < min || v > max) return null;
+    return Math.round(v * 10) / 10;
+  }
+  const getStart = () => numInRange(store.get("diet:start"), 30, 250);
+  const getGoal1 = () => numInRange(store.get("diet:goal1"), 30, 250);
+  const getGoal2 = () => numInRange(store.get("diet:goal2"), 30, 250);
+
+  function getActiveGoalKey() {
+    const g1 = getGoal1(), g2 = getGoal2();
+    let a = store.get("diet:activeGoal");
+    if (a !== "1" && a !== "2") a = null;
+    if (a === "2" && g2 == null) a = g1 != null ? "1" : null;
+    if (a === "1" && g1 == null) a = g2 != null ? "2" : null;
+    if (!a) a = g1 != null ? "1" : (g2 != null ? "2" : null);
+    return a;
+  }
+  function getActiveGoal() {
+    const k = getActiveGoalKey();
+    return k === "1" ? getGoal1() : k === "2" ? getGoal2() : null;
+  }
+
+  function getWeightLogs() {
+    const out = [];
+    store.keys().forEach((k) => {
+      if (k && k.indexOf("diet:log:") === 0) {
+        const date = k.slice("diet:log:".length);
+        const w = Number(store.get(k));
+        if (/^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(w) && w > 20 && w < 300) out.push({ date: date, weight: w });
+      }
+    });
+    out.sort((a, b) => a.date.localeCompare(b.date));
+    return out;
+  }
+  function getStartDate(logs) {
+    const sd = store.get("diet:startDate");
+    if (sd && /^\d{4}-\d{2}-\d{2}$/.test(sd)) return sd;
+    return logs.length ? logs[0].date : TODAY;
+  }
+  function getAllWeights() {
+    const logs = getWeightLogs();
+    const start = getStart();
+    if (start == null) return logs;
+    const sd = getStartDate(logs);
+    if (logs.some((l) => l.date === sd)) return logs;
+    const arr = [{ date: sd, weight: start, isStart: true }].concat(
+      logs.map((l) => ({ date: l.date, weight: l.weight, isStart: false }))
+    );
+    arr.sort((a, b) => a.date.localeCompare(b.date));
+    return arr;
+  }
+
+  function renderHero() {
+    const start = getStart();
+    const goal1 = getGoal1(), goal2 = getGoal2();
+    const activeKey = getActiveGoalKey();
+    const goal = getActiveGoal();
+    const logs = getWeightLogs();
+    const latest = logs.length ? logs[logs.length - 1] : null;
+    const cur = latest ? latest.weight : (start != null ? start : null);
+
+    $("heroLabel").textContent = cur == null ? "시작 전" : "현재 체중";
+    $("curWeightText").textContent = cur == null ? "—" : cur.toFixed(1);
+    $("heroUnit").classList.toggle("hidden", cur == null);
+    if (start == null) {
+      $("heroSub").textContent = "시작 체중을 입력해 주세요";
+    } else {
+      $("heroSub").textContent = `시작 ${start.toFixed(1)}kg${latest ? ` · 기록 ${logs.length}회` : ""}`;
+    }
+
+    if (goal != null) {
+      $("goalLabel").textContent = `목표 ${fmt1(goal)}kg`;
+      if (cur != null) {
+        $("remainLabel").textContent = cur <= goal ? "목표 달성! 🎉" : `${(cur - goal).toFixed(1)}kg 남음`;
+      } else {
+        $("remainLabel").textContent = "목표까지 화이팅!";
+      }
+    } else {
+      $("goalLabel").textContent = "목표 미설정";
+      $("remainLabel").textContent = "목표 설정을 눌러 주세요";
+    }
+
+    let pct = 0;
+    if (start != null && goal != null && cur != null) {
+      const total = start - goal;
+      const done = start - cur;
+      pct = total > 0 ? Math.max(0, Math.min(100, (done / total) * 100)) : (cur <= goal ? 100 : 0);
+    }
+    $("progressBar").style.width = `${pct.toFixed(1)}%`;
+
+    let delta;
+    if (start != null && cur != null) {
+      const done = start - cur;
+      if (goal != null && cur <= goal) delta = "목표 달성! 정말 대단해요 🎉";
+      else if (done > 0.05) delta = `시작보다 ${done.toFixed(1)}kg 빠졌어요`;
+      else if (done < -0.05) delta = `시작보다 +${Math.abs(done).toFixed(1)}kg (괜찮아요!)`;
+      else delta = "첫 걸음부터 가볍게!";
+    } else if (latest) {
+      delta = `현재 ${latest.weight.toFixed(1)}kg · 시작 체중을 설정해 주세요`;
+    } else {
+      delta = "목표 설정을 누르면 진행률이 나타나요";
+    }
+    $("deltaLabel").textContent = delta;
+
+    const chips = $("goalChips");
+    chips.innerHTML = "";
+    [{ key: "1", val: goal1, label: "1차" }, { key: "2", val: goal2, label: "2차" }].forEach((g) => {
+      if (g.val == null) return;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "goal-chip" + (activeKey === g.key ? " active" : "");
+      btn.textContent = `${g.label} ${fmt1(g.val)}`;
+      btn.setAttribute("aria-pressed", String(activeKey === g.key));
+      btn.addEventListener("click", () => {
+        store.set("diet:activeGoal", g.key);
+        renderHero();
+        renderRoadmap();
+        renderLog();
+      });
+      chips.appendChild(btn);
+    });
+
+    $("goalBtn").classList.toggle("cta", start == null || goal == null);
+  }
+
+  function renderRoadmap() {
+    const start = getStart(), g1 = getGoal1(), g2 = getGoal2();
+    $("roadStartVal").textContent = start != null ? `${fmt1(start)}kg` : "—";
+    $("roadGoal1Val").textContent = g1 != null ? `${fmt1(g1)}kg` : "—";
+    $("roadGoal2Val").textContent = g2 != null ? `${fmt1(g2)}kg` : "—";
+    const activeKey = getActiveGoalKey();
+    ["roadStart", "roadGoal1", "roadGoal2"].forEach((id) => $(id).classList.remove("cur"));
+    if (activeKey === "1") $("roadGoal1").classList.add("cur");
+    else if (activeKey === "2") $("roadGoal2").classList.add("cur");
+    else if (start != null) $("roadStart").classList.add("cur");
+    const missing = start == null || (g1 == null && g2 == null);
+    $("roadHint").classList.toggle("hidden", !missing);
+  }
+
+  /* ---------- Goal settings sheet ---------- */
+  let lastFocusedBeforeSheet = null;
+  function openSettings() {
+    const start = getStart(), g1 = getGoal1(), g2 = getGoal2();
+    const logs = getWeightLogs();
+    $("setStart").value = start != null ? String(start) : (logs.length ? String(logs[logs.length - 1].weight) : "");
+    $("setGoal1").value = g1 != null ? String(g1) : "";
+    $("setGoal2").value = g2 != null ? String(g2) : "";
+    $("settingsError").textContent = "";
+    lastFocusedBeforeSheet = document.activeElement;
+    $("settingsBackdrop").hidden = false;
+    document.body.classList.add("modal-open");
+    setTimeout(() => { try { $("setStart").focus(); } catch (_) {} }, 40);
+  }
+  function closeSettings() {
+    $("settingsBackdrop").hidden = true;
+    $("settingsError").textContent = "";
+    if ($("lightbox").hidden) document.body.classList.remove("modal-open");
+    if (lastFocusedBeforeSheet && lastFocusedBeforeSheet.focus) {
+      try { lastFocusedBeforeSheet.focus(); } catch (_) {}
+    }
+  }
+  function saveSettings() {
+    const err = $("settingsError");
+    const sRaw = $("setStart").value.trim();
+    const g1Raw = $("setGoal1").value.trim();
+    const g2Raw = $("setGoal2").value.trim();
+    const s = numInRange(sRaw, 30, 250);
+    if (s == null) {
+      err.textContent = "시작 체중을 30~250 사이 숫자로 입력해 주세요.";
+      try { $("setStart").focus(); } catch (_) {}
+      return;
+    }
+    let g1 = null, g2 = null;
+    if (g1Raw !== "") {
+      g1 = numInRange(g1Raw, 30, 250);
+      if (g1 == null) { err.textContent = "1차 목표를 30~250 사이 숫자로 입력해 주세요."; try { $("setGoal1").focus(); } catch (_) {} return; }
+      if (g1 >= s) { err.textContent = "목표는 시작 체중보다 낮게 입력해 주세요."; try { $("setGoal1").focus(); } catch (_) {} return; }
+    }
+    if (g2Raw !== "") {
+      g2 = numInRange(g2Raw, 30, 250);
+      if (g2 == null) { err.textContent = "2차 목표를 30~250 사이 숫자로 입력해 주세요."; try { $("setGoal2").focus(); } catch (_) {} return; }
+      if (g2 >= s) { err.textContent = "목표는 시작 체중보다 낮게 입력해 주세요."; try { $("setGoal2").focus(); } catch (_) {} return; }
+      if (g1 != null && g2 >= g1) { err.textContent = "2차 목표는 1차 목표보다 낮게 입력해 주세요."; try { $("setGoal2").focus(); } catch (_) {} return; }
+    }
+    store.set("diet:start", s.toFixed(1));
+    if (g1 != null) store.set("diet:goal1", g1.toFixed(1)); else store.remove("diet:goal1");
+    if (g2 != null) store.set("diet:goal2", g2.toFixed(1)); else store.remove("diet:goal2");
+    if (!store.get("diet:startDate")) store.set("diet:startDate", TODAY);
+    let active = store.get("diet:activeGoal");
+    if (active !== "1" && active !== "2") active = null;
+    if (active === "2" && g2 == null) active = g1 != null ? "1" : null;
+    if (active === "1" && g1 == null) active = g2 != null ? "2" : null;
+    if (!active) active = g1 != null ? "1" : (g2 != null ? "2" : null);
+    if (active) store.set("diet:activeGoal", active); else store.remove("diet:activeGoal");
+    closeSettings();
+    renderHero();
+    renderRoadmap();
+    renderLog();
+  }
+  $("goalBtn").addEventListener("click", openSettings);
+  $("roadSettingsBtn").addEventListener("click", openSettings);
+  $("settingsClose").addEventListener("click", closeSettings);
+  $("settingsCancel").addEventListener("click", closeSettings);
+  $("settingsForm").addEventListener("submit", (e) => { e.preventDefault(); saveSettings(); });
+  $("settingsBackdrop").addEventListener("click", (e) => { if (e.target === $("settingsBackdrop")) closeSettings(); });
+
+  /* ---------- Water ---------- */
+  const getWater = (date) => {
+    const v = Number(store.get(`diet:water:${date}`));
+    return Number.isFinite(v) && v >= 0 ? Math.min(12, Math.floor(v)) : 0;
+  };
+  function renderWater() {
+    const n = getWater(selectedDate);
+    $("waterText").textContent = `${n} / 8잔`;
+    const box = $("waterCups");
+    box.innerHTML = "";
+    for (let i = 1; i <= 8; i++) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "cup" + (i <= n ? " on" : "");
+      b.setAttribute("aria-label", `${i}잔${i <= n ? " (누르면 취소)" : ""}`);
+      b.setAttribute("aria-pressed", String(i <= n));
+      b.innerHTML = `<svg class="glyph" aria-hidden="true"><use href="#glyph-droplet"></use></svg>`;
+      b.addEventListener("click", () => {
+        const next = n === i ? i - 1 : i;
+        store.set(`diet:water:${selectedDate}`, String(next));
+        if (next >= 8) store.set(`diet:chk:${selectedDate}:water`, "1");
+        renderWater();
+        renderChecklist();
+      });
+      box.appendChild(b);
+    }
+  }
+  $("waterPlus").addEventListener("click", () => {
+    const next = Math.min(12, getWater(selectedDate) + 1);
+    store.set(`diet:water:${selectedDate}`, String(next));
+    if (next >= 8) store.set(`diet:chk:${selectedDate}:water`, "1");
+    renderWater();
+    renderChecklist();
+  });
+  $("waterMinus").addEventListener("click", () => {
+    const next = Math.max(0, getWater(selectedDate) - 1);
+    store.set(`diet:water:${selectedDate}`, String(next));
+    renderWater();
+  });
+
+  /* ---------- Checklist ---------- */
+  const isDone = (date, id) => store.get(`diet:chk:${date}:${id}`) === "1";
+  const getNote = (date) => store.get(`diet:note:${date}`) || "";
+  function renderChecklist() {
+    const list = $("chkList");
+    list.innerHTML = "";
+    let count = 0;
+    CHECK_ITEMS.forEach((item) => {
+      const done = isDone(selectedDate, item.id);
+      if (done) count++;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chk-row" + (done ? " done" : "");
+      btn.setAttribute("aria-pressed", String(done));
+      btn.innerHTML = `
+        <span class="chk-box"><svg class="glyph" style="width:14px;height:14px;" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+        <span>
+          <div class="chk-text">${item.text}</div>
+          <div class="chk-hint">${item.hint}</div>
+        </span>`;
+      btn.addEventListener("click", () => {
+        store.set(`diet:chk:${selectedDate}:${item.id}`, done ? "0" : "1");
+        renderChecklist();
+      });
+      list.appendChild(btn);
+    });
+    $("chkCount").textContent = `${count} / ${CHECK_ITEMS.length}`;
+  }
+
+  /* ---------- Weight & note ---------- */
+  $("saveWeightBtn").addEventListener("click", () => {
+    const input = $("weightInput");
+    const raw = input.value.trim();
+    const val = Number(raw);
+    if (!raw || !Number.isFinite(val) || val < 30 || val > 250) {
+      toast("weightToast", "30~250 사이 숫자로 입력해 주세요");
+      return;
+    }
+    const fixed = (Math.round(val * 10) / 10).toFixed(1);
+    store.set(`diet:log:${selectedDate}`, fixed);
+    const dayPrefix = selectedDate === TODAY ? "" : `${shortDateLabel(selectedDate)} `;
+    if (getStart() == null) toast("weightToast", `${dayPrefix}${fixed}kg 저장됨 · 시작 체중도 정해 보세요`, 3200);
+    else toast("weightToast", `${dayPrefix}${fixed}kg 저장됨`);
+    renderHero();
+    renderLog();
+  });
+  $("saveNoteBtn").addEventListener("click", () => {
+    const val = $("noteInput").value.trim();
+    store.set(`diet:note:${selectedDate}`, val);
+    toast("noteToast", "저장됨");
+    renderLog();
+  });
+
+  /* ---------- Quick food adder ---------- */
+  let currentMult = 1;
+  let activeMeal = defaultMealForNow();
+  function getFoods(date) {
+    const raw = store.get(`diet:foods:${date}`);
+    if (!raw) return [];
+    try {
+      const arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return [];
+      return arr.filter((x) => x && typeof x === "object" && typeof x.name === "string").map((x, idx) => ({
+        id: typeof x.id === "string" && x.id ? x.id : `f_old_${idx}`,
+        name: String(x.name).slice(0, 40),
+        kcal: Math.max(0, Number(x.kcal) || 0),
+        p: Math.max(0, Number(x.p) || 0),
+        mult: typeof x.mult === "number" && x.mult > 0 ? x.mult : 1,
+        meal: normalizeMeal(x.meal)
+      }));
+    } catch (_) { return []; }
+  }
+  function saveFoods(date, list) {
+    return store.set(`diet:foods:${date}`, JSON.stringify(list));
+  }
+  function foodUid() {
+    return `f_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  }
+  function addFoodItem(name, kcal, p, mult, meal) {
+    const list = getFoods(selectedDate);
+    list.push({
+      id: foodUid(),
+      name: String(name).slice(0, 40),
+      kcal: Math.round(Math.max(0, kcal) * 10) / 10,
+      p: Math.round(Math.max(0, p) * 10) / 10,
+      mult: mult || 1,
+      meal: normalizeMeal(meal || activeMeal)
+    });
+    if (!saveFoods(selectedDate, list)) {
+      toast("foodToast", "저장 공간이 가득 찼어요");
+      return false;
+    }
+    renderFoods();
+    return true;
+  }
+  function renderMealTabs() {
+    const box = $("mealTabs");
+    box.innerHTML = "";
+    MEALS.forEach((m) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "meal-chip" + (m.key === activeMeal ? " active" : "");
+      btn.dataset.meal = m.key;
+      btn.setAttribute("aria-pressed", String(m.key === activeMeal));
+      btn.textContent = m.label;
+      btn.addEventListener("click", () => {
+        activeMeal = m.key;
+        Array.from($("mealTabs").children).forEach((b) => {
+          const on = b.dataset.meal === activeMeal;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-pressed", String(on));
+        });
+      });
+      box.appendChild(btn);
+    });
+  }
+  function renderFoods() {
+    const list = getFoods(selectedDate);
+    const groups = {};
+    MEAL_KEYS.forEach((k) => { groups[k] = []; });
+    list.forEach((f) => { groups[f.meal].push(f); });
+
+    const log = $("foodLog");
+    log.innerHTML = "";
+    let finalKcal = 0, finalP = 0;
+
+    MEALS.forEach((meal) => {
+      const items = groups[meal.key];
+      let mk = 0, mp = 0;
+      items.forEach((f) => { mk += f.kcal; mp += f.p; });
+      const mkR = Math.round(mk);
+      const mpR = Math.round(mp * 10) / 10;
+      finalKcal += mkR;
+      finalP += mpR;
+
+      const group = document.createElement("section");
+      group.className = "meal-group";
+      group.dataset.meal = meal.key;
+      group.setAttribute("aria-label", `${meal.label} 기록`);
+
+      const head = document.createElement("div");
+      head.className = "meal-head";
+      const nm = document.createElement("span");
+      nm.className = "meal-name";
+      nm.textContent = meal.label;
+      const sum = document.createElement("span");
+      sum.className = "meal-sum";
+      sum.textContent = `${mkR.toLocaleString("ko-KR")} kcal · 단백질 ${fmt1(mpR)}g`;
+      head.appendChild(nm);
+      head.appendChild(sum);
+      group.appendChild(head);
+
+      const box = document.createElement("div");
+      box.className = "meal-items";
+      if (items.length === 0) {
+        const em = document.createElement("div");
+        em.className = "meal-empty";
+        em.textContent = "기록 없음";
+        box.appendChild(em);
+      } else {
+        items.slice().reverse().forEach((f) => {
+          const row = document.createElement("div");
+          row.className = "food-row";
+          const info = document.createElement("div");
+          info.className = "food-info";
+          const nm2 = document.createElement("div");
+          nm2.className = "food-name";
+          nm2.textContent = f.name;
+          const meta = document.createElement("div");
+          meta.className = "food-meta";
+          meta.textContent = `${fmt1(f.kcal)}kcal · 단백질 ${fmt1(f.p)}g`;
+          info.appendChild(nm2);
+          info.appendChild(meta);
+          const rm = document.createElement("button");
+          rm.type = "button";
+          rm.className = "food-remove";
+          rm.setAttribute("aria-label", `${f.name} 빼기`);
+          rm.innerHTML = `<svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>`;
+          rm.addEventListener("click", () => {
+            const next = getFoods(selectedDate).filter((x) => x.id !== f.id);
+            saveFoods(selectedDate, next);
+            renderFoods();
+            toast("foodToast", `${f.name} 뺐어요`);
+          });
+          row.appendChild(info);
+          row.appendChild(rm);
+          box.appendChild(row);
+        });
+      }
+      group.appendChild(box);
+      log.appendChild(group);
+    });
+
+    finalP = Math.round(finalP * 10) / 10;
+    $("foodKcalTotal").textContent = finalKcal.toLocaleString("ko-KR");
+    $("foodProteinTotal").textContent = fmt1(finalP);
+    $("foodTotalLine").textContent = `총 ${finalKcal.toLocaleString("ko-KR")} kcal · 단백질 ${fmt1(finalP)}g`;
+    const pct = Math.min(100, (finalP / PROTEIN_TARGET) * 100);
+    $("proteinBar").style.width = `${pct.toFixed(1)}%`;
+    $("proteinTrack").setAttribute("aria-valuenow", String(Math.round(finalP)));
+
+    if (list.length === 0) {
+      $("foodHint").textContent = "먹은 음식을 누르면 칼로리·단백질이 자동으로 더해져요. 과일·채소 양은 실제와 다를 수 있어요.";
+    } else if (finalP >= PROTEIN_TARGET) {
+      $("foodHint").textContent = "단백질 목표 60g 달성! 🎉 (추정치 · 실제 양에 따라 달라요)";
+    } else {
+      $("foodHint").textContent = `단백질 ${fmt1(PROTEIN_TARGET - finalP)}g 더 먹으면 하루 목표! (추정치)`;
+    }
+  }
+  function buildFoodGrid() {
+    const grid = $("foodGrid");
+    grid.innerHTML = "";
+    FOOD_PRESETS.forEach((f) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "food-chip";
+      btn.dataset.foodId = f.id;
+      const nm = document.createElement("span");
+      nm.className = "fc-name";
+      nm.textContent = f.name;
+      const meta = document.createElement("span");
+      meta.className = "fc-meta";
+      meta.textContent = `${f.kcal}kcal · ${fmt1(f.p)}g`;
+      btn.appendChild(nm);
+      btn.appendChild(meta);
+      btn.addEventListener("click", () => {
+        const m = currentMult;
+        const kcal = Math.round(f.kcal * m);
+        const p = Math.round(f.p * m * 10) / 10;
+        const label = m === 1 ? f.name : `${f.name} ×${m}`;
+        if (addFoodItem(label, kcal, p, m, activeMeal)) toast("foodToast", `${mealLabel(activeMeal)} · ${label} +${kcal}kcal`);
+      });
+      grid.appendChild(btn);
+    });
+  }
+  document.querySelectorAll("#foodMult .mult-chip").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const v = Number(btn.dataset.mult);
+      currentMult = Number.isFinite(v) && v > 0 ? v : 1;
+      document.querySelectorAll("#foodMult .mult-chip").forEach((b) => {
+        const on = Number(b.dataset.mult) === currentMult;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", String(on));
+      });
+    });
+  });
+  $("customToggle").addEventListener("click", () => {
+    const form = $("customForm");
+    const nextOpen = form.hidden;
+    form.hidden = !nextOpen;
+    $("customToggle").setAttribute("aria-expanded", String(nextOpen));
+    $("customToggleText").textContent = nextOpen ? "접기" : "직접 입력";
+    if (nextOpen) setTimeout(() => { try { $("customName").focus(); } catch (_) {} }, 30);
+  });
+  $("customAddBtn").addEventListener("click", () => {
+    const name = $("customName").value.trim();
+    const kRaw = $("customKcal").value.trim();
+    const pRaw = $("customProtein").value.trim();
+    const kcal = Number(kRaw);
+    const p = pRaw === "" ? 0 : Number(pRaw);
+    if (!name) { toast("foodToast", "음식 이름을 입력해 주세요"); try { $("customName").focus(); } catch (_) {} return; }
+    if (kRaw === "" || !Number.isFinite(kcal) || kcal < 0 || kcal > 5000) { toast("foodToast", "칼로리를 숫자로 입력해 주세요"); try { $("customKcal").focus(); } catch (_) {} return; }
+    if (!Number.isFinite(p) || p < 0 || p > 300) { toast("foodToast", "단백질을 숫자로 입력해 주세요"); try { $("customProtein").focus(); } catch (_) {} return; }
+    if (addFoodItem(name, Math.round(kcal), Math.round(p * 10) / 10, 1, activeMeal)) {
+      $("customName").value = "";
+      $("customKcal").value = "";
+      $("customProtein").value = "";
+      toast("foodToast", `${mealLabel(activeMeal)} · ${name} 추가됨`);
+    }
+  });
+
+  /* ---------- Meal photos ---------- */
+  function getPhotos(date) {
+    const raw = store.get(`diet:photos:${date}`);
+    if (!raw) return [];
+    try {
+      const arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return [];
+      return arr.filter((x) => x && typeof x === "object" && typeof x.data === "string" && x.data.indexOf("data:image/") === 0)
+        .map((x, idx) => ({
+          id: typeof x.id === "string" && x.id ? x.id : `ph_old_${idx}`,
+          data: x.data,
+          at: Number(x.at) || 0
+        }));
+    } catch (_) { return []; }
+  }
+  let lightboxOpenId = null;
+  function openLightbox(id) {
+    const ph = getPhotos(selectedDate).find((x) => x.id === id);
+    if (!ph) return;
+    lightboxOpenId = id;
+    $("lightboxImg").src = ph.data;
+    let cap = selectedDate === TODAY ? "오늘의 식단 사진" : `${shortDateLabel(selectedDate)} 식단 사진`;
+    if (ph.at) {
+      const d = new Date(ph.at);
+      cap = `${d.getMonth() + 1}월 ${d.getDate()}일 ${pad(d.getHours())}:${pad(d.getMinutes())} · 이 폰에만 저장돼요`;
+    }
+    $("lightboxCaption").textContent = cap;
+    $("lightbox").hidden = false;
+    document.body.classList.add("modal-open");
+    try { $("lightboxClose").focus(); } catch (_) {}
+  }
+  function closeLightbox() {
+    $("lightbox").hidden = true;
+    $("lightboxImg").removeAttribute("src");
+    lightboxOpenId = null;
+    if ($("settingsBackdrop").hidden) document.body.classList.remove("modal-open");
+  }
+  $("lightboxClose").addEventListener("click", closeLightbox);
+  $("lightbox").addEventListener("click", (e) => { if (e.target === $("lightbox")) closeLightbox(); });
+
+  function renderPhotos() {
+    const list = getPhotos(selectedDate);
+    $("photoCount").textContent = `${list.length}장`;
+    $("photoEmpty").classList.toggle("hidden", list.length > 0);
+    const grid = $("photoGrid");
+    grid.innerHTML = "";
+    list.forEach((ph) => {
+      const cell = document.createElement("div");
+      cell.className = "photo-thumb";
+      const open = document.createElement("button");
+      open.type = "button";
+      open.className = "photo-open";
+      open.setAttribute("aria-label", "사진 크게 보기");
+      const img = document.createElement("img");
+      img.src = ph.data;
+      img.alt = "식단 사진";
+      img.loading = "lazy";
+      open.appendChild(img);
+      open.addEventListener("click", () => openLightbox(ph.id));
+      const rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "photo-remove";
+      rm.setAttribute("aria-label", "사진 삭제");
+      rm.innerHTML = `<svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>`;
+      rm.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const next = getPhotos(selectedDate).filter((x) => x.id !== ph.id);
+        savePhotosRaw(selectedDate, next);
+        renderPhotos();
+        toast("photoToast", "사진을 삭제했어요");
+      });
+      cell.appendChild(open);
+      cell.appendChild(rm);
+      grid.appendChild(cell);
+    });
+  }
+
+  function loadImageFile(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => resolve({ img: img, url: url });
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("image load failed")); };
+      img.src = url;
+    });
+  }
+  function compressPhoto(file) {
+    return loadImageFile(file).then((res) => {
+      const img = res.img;
+      try {
+        const w0 = img.naturalWidth || img.width;
+        const h0 = img.naturalHeight || img.height;
+        if (!w0 || !h0) throw new Error("empty image");
+        const scale = Math.min(1, PHOTO_MAX / Math.max(w0, h0));
+        const w = Math.max(1, Math.round(w0 * scale));
+        const h = Math.max(1, Math.round(h0 * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) throw new Error("no canvas context");
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        return canvas.toDataURL("image/jpeg", PHOTO_QUALITY);
+      } finally {
+        URL.revokeObjectURL(res.url);
+      }
+    });
+  }
+  let photoBusy = false;
+  function handlePhotoFiles(fileList) {
+    const files = Array.prototype.slice.call(fileList || []);
+    if (!files.length || photoBusy) return;
+    photoBusy = true;
+    $("photoAddBtn").classList.add("busy");
+    $("photoAddBtn").setAttribute("aria-disabled", "true");
+    let added = 0, failed = 0, quotaHit = false, idx = 0;
+
+    function next() {
+      if (idx >= files.length || quotaHit) return Promise.resolve();
+      const file = files[idx];
+      idx++;
+      const name = (file && file.name) || "";
+      const isImage = !!(file && ((file.type && file.type.indexOf("image/") === 0) || /\.(jpe?g|png|gif|webp|heic|heif|bmp)$/i.test(name)));
+      if (!isImage) { failed++; return next(); }
+      toast("photoToast", `사진 저장 중… (${idx}/${files.length})`, 20000);
+      return compressPhoto(file).then((data) => {
+        const list = getPhotos(selectedDate);
+        list.push({
+          id: `ph_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+          data: data,
+          at: Date.now()
+        });
+        if (!savePhotosRaw(selectedDate, list)) { quotaHit = true; return; }
+        added++;
+        renderPhotos();
+        return next();
+      }).catch(() => { failed++; return next(); });
+    }
+
+    next().then(() => {
+      photoBusy = false;
+      $("photoAddBtn").classList.remove("busy");
+      $("photoAddBtn").removeAttribute("aria-disabled");
+      if (quotaHit) toast("photoToast", "저장 공간이 가득 찼어요. 예전 사진을 지워 주세요", 3800);
+      else if (added && failed) toast("photoToast", `${added}장 추가 · ${failed}장은 읽지 못했어요`, 3200);
+      else if (added) toast("photoToast", `${added}장 추가됨`);
+      else if (failed) toast("photoToast", "사진을 읽지 못했어요. 다른 사진으로 해 보세요", 3200);
+      else toast("photoToast", "");
+    });
+  }
+  $("photoInput").addEventListener("change", () => {
+    const files = $("photoInput").files;
+    handlePhotoFiles(files);
+    try { $("photoInput").value = ""; } catch (_) {}
+  });
+  $("photoAddBtn").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      try { $("photoInput").click(); } catch (_) {}
+    }
+  });
+
+  /* ---------- Date navigation ---------- */
+  function refreshDateUI() {
+    const isToday = selectedDate === TODAY;
+    $("dateMain").textContent = fullDateLabel(selectedDate);
+    $("dateInput").value = selectedDate;
+    $("dateTag").hidden = !isToday;
+    $("dateToday").hidden = isToday;
+    $("chkTitle").textContent = isToday ? "오늘 체크리스트" : `${shortDateLabel(selectedDate)} 체크리스트`;
+    $("weightTitle").textContent = isToday ? "오늘 체중 기록" : `${shortDateLabel(selectedDate)} 체중 기록`;
+    $("noteTitle").textContent = isToday ? "오늘 먹은 것 · 메모" : `${shortDateLabel(selectedDate)} 먹은 것 · 메모`;
+  }
+  function setSelectedDate(dateStr) {
+    if (!isDateStr(dateStr)) return;
+    selectedDate = dateStr;
+    refreshDateUI();
+    renderWater();
+    renderChecklist();
+    renderFoods();
+    renderPhotos();
+    $("noteInput").value = getNote(selectedDate);
+    $("weightInput").value = store.get(`diet:log:${selectedDate}`) || "";
+  }
+  $("datePrev").addEventListener("click", () => setSelectedDate(shiftDate(selectedDate, -1)));
+  $("dateNext").addEventListener("click", () => setSelectedDate(shiftDate(selectedDate, 1)));
+  $("dateToday").addEventListener("click", () => setSelectedDate(TODAY));
+  $("dateInput").addEventListener("change", () => {
+    const v = $("dateInput").value;
+    if (isDateStr(v)) setSelectedDate(v);
+    else $("dateInput").value = selectedDate;
+  });
+  $("dateInput").addEventListener("click", () => {
+    try { if (typeof $("dateInput").showPicker === "function") $("dateInput").showPicker(); } catch (_) {}
+  });
+
+  /* ---------- Diet guide ---------- */
+  function renderGuide(rawMode) {
+    const mode = GUIDE_DATA[rawMode] ? rawMode : "mon";
+    ["mon", "swim", "sat", "off"].forEach((k) => {
+      const b = $(`guide-${k}`);
+      const on = k === mode;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", String(on));
+    });
+    const box = $("guideMeals");
+    box.innerHTML = "";
+    GUIDE_DATA[mode].forEach((m) => {
+      const div = document.createElement("div");
+      div.className = "meal-item";
+      const t = document.createElement("div");
+      t.className = "meal-time";
+      t.textContent = m.time;
+      const b = document.createElement("div");
+      b.className = "meal-body";
+      b.textContent = m.body;
+      div.appendChild(t);
+      div.appendChild(b);
+      box.appendChild(div);
+    });
+    try { sessionStorage.setItem("diet:guide", mode); } catch (_) {}
+  }
+  ["mon", "swim", "sat", "off"].forEach((k) => {
+    $(`guide-${k}`).addEventListener("click", () => renderGuide(k));
+  });
+
+  /* ---------- Weight log & chart ---------- */
+  function renderLog() {
+    const weights = getAllWeights();
+    const logs = getWeightLogs();
+    $("logCount").textContent = `${logs.length}개 기록`;
+    const goal = getActiveGoal();
+    const svg = $("weightChart");
+    const empty = $("chartEmpty");
+
+    if (weights.length === 0) {
+      svg.classList.add("hidden");
+      empty.classList.remove("hidden");
+    } else {
+      svg.classList.remove("hidden");
+      empty.classList.add("hidden");
+      const W = 360, H = 160, PL = 38, PR = 18, PT = 20, PB = 28;
+      const vals = weights.map((x) => x.weight).concat(goal != null ? [goal] : []);
+      let minV = Math.floor(Math.min.apply(null, vals) - 1);
+      let maxV = Math.ceil(Math.max.apply(null, vals) + 1);
+      if (maxV - minV < 4) {
+        const mid = (maxV + minV) / 2;
+        minV = Math.floor(mid - 2);
+        maxV = Math.ceil(mid + 2);
+      }
+      const yOf = (v) => PT + ((maxV - v) / Math.max(1, maxV - minV)) * (H - PT - PB);
+      const xOf = (i) => weights.length === 1
+        ? (W - PL - PR) / 2 + PL
+        : PL + (i / (weights.length - 1)) * (W - PL - PR);
+
+      let out = "";
+      if (goal != null) {
+        const gy = yOf(goal);
+        out += `<line x1="${PL}" y1="${gy.toFixed(1)}" x2="${W - PR}" y2="${gy.toFixed(1)}" stroke="currentColor" stroke-opacity="0.28" stroke-dasharray="4 4" stroke-width="1"/>`;
+        out += `<text x="${W - PR}" y="${(gy - 5).toFixed(1)}" text-anchor="end" fill="currentColor" fill-opacity="0.68" font-size="10" font-weight="600">목표 ${fmt1(goal)}kg</text>`;
+      }
+      out += `<text x="${PL - 7}" y="${(yOf(maxV) + 4).toFixed(1)}" text-anchor="end" fill="currentColor" fill-opacity="0.58" font-size="10">${maxV}</text>`;
+      out += `<text x="${PL - 7}" y="${(yOf(minV) + 4).toFixed(1)}" text-anchor="end" fill="currentColor" fill-opacity="0.58" font-size="10">${minV}</text>`;
+      if (weights.length >= 2) {
+        const pts = weights.map((d, i) => `${xOf(i).toFixed(1)},${yOf(d.weight).toFixed(1)}`).join(" ");
+        out += `<polyline fill="none" stroke="var(--green-bar)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>`;
+      }
+      weights.forEach((d, i) => {
+        const cx = xOf(i).toFixed(1);
+        const cy = yOf(d.weight).toFixed(1);
+        const shortDate = d.date.slice(5).replace("-", "/");
+        out += `<circle cx="${cx}" cy="${cy}" r="4.6" fill="var(--green-bar)" stroke="var(--card)" stroke-width="1.6"/>`;
+        out += `<text x="${cx}" y="${(Number(cy) - 10).toFixed(1)}" text-anchor="middle" fill="currentColor" font-size="10.5" font-weight="700">${d.weight.toFixed(1)}</text>`;
+        if (weights.length <= 6 || i === 0 || i === weights.length - 1) {
+          out += `<text x="${cx}" y="${H - 9}" text-anchor="middle" fill="currentColor" fill-opacity="0.62" font-size="10">${shortDate}</text>`;
+        }
+      });
+      svg.innerHTML = out;
+    }
+
+    const list = $("logList");
+    list.innerHTML = "";
+    if (weights.length === 0) {
+      const em = document.createElement("div");
+      em.className = "card-sub";
+      em.style.padding = "8px 4px";
+      em.style.whiteSpace = "normal";
+      em.textContent = "아직 체중 기록이 없어요. 오늘 체중을 저장해 보세요.";
+      list.appendChild(em);
+      return;
+    }
+    weights.slice().reverse().forEach((item) => {
+      const note = getNote(item.date);
+      const row = document.createElement("div");
+      row.className = "log-row";
+      const left = document.createElement("div");
+      left.className = "log-left";
+      const dateEl = document.createElement("div");
+      dateEl.className = "log-date";
+      const dateTxt = document.createElement("span");
+      dateTxt.textContent = item.date;
+      dateEl.appendChild(dateTxt);
+      if (item.isStart) {
+        const st = document.createElement("span");
+        st.className = "start-tag";
+        st.textContent = "시작";
+        dateEl.appendChild(st);
+      }
+      left.appendChild(dateEl);
+      if (note) {
+        const ne = document.createElement("div");
+        ne.className = "log-note";
+        ne.textContent = note;
+        left.appendChild(ne);
+      }
+      const right = document.createElement("div");
+      right.className = "log-right";
+      const val = document.createElement("span");
+      val.className = "log-val";
+      val.textContent = `${item.weight.toFixed(1)}kg`;
+      right.appendChild(val);
+      if (!item.isStart) {
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "del-btn";
+        del.setAttribute("aria-label", `${item.date} 기록 삭제`);
+        del.innerHTML = `<svg class="glyph" style="width:16px;height:16px;" aria-hidden="true"><use href="#glyph-trash"></use></svg>`;
+        del.addEventListener("click", () => {
+          store.remove(`diet:log:${item.date}`);
+          renderHero();
+          renderLog();
+        });
+        right.appendChild(del);
+      }
+      row.appendChild(left);
+      row.appendChild(right);
+      list.appendChild(row);
+    });
+  }
+
+  /* ---------- Tabs ---------- */
+  function setTab(name) {
+    ["today", "guide", "log"].forEach((t) => {
+      const on = t === name;
+      const tabBtn = $(`tab-${t}`);
+      tabBtn.classList.toggle("active", on);
+      tabBtn.setAttribute("aria-selected", String(on));
+      $(`view-${t}`).classList.toggle("hidden", !on);
+    });
+    try { sessionStorage.setItem("diet:tab", name); } catch (_) {}
+    if (name === "log") renderLog();
+    if (name === "guide") renderRoadmap();
+  }
+  ["today", "guide", "log"].forEach((t) => $(`tab-${t}`).addEventListener("click", () => setTab(t)));
+
+  /* ---------- Misc input shortcuts & Escape ---------- */
+  [["weightInput", "saveWeightBtn"], ["noteInput", "saveNoteBtn"]].forEach((pair) => {
+    $(pair[0]).addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); $(pair[1]).click(); }
+    });
+  });
+  ["customName", "customKcal", "customProtein"].forEach((id) => {
+    $(id).addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); $("customAddBtn").click(); }
+    });
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (!$("lightbox").hidden) closeLightbox();
+      else if (!$("settingsBackdrop").hidden) closeSettings();
+    }
+  });
+
+  /* ---------- Init ---------- */
+  $("weightInput").value = store.get(`diet:log:${selectedDate}`) || "";
+  $("noteInput").value = getNote(selectedDate);
+
+  buildThemePanel();
+  applyMode();
+  refreshDateUI();
+  renderMealTabs();
+  buildFoodGrid();
+  renderHero();
+  renderRoadmap();
+  renderWater();
+  renderChecklist();
+  renderFoods();
+  renderPhotos();
+  renderLog();
+  let initGuide = "mon", initTab = "today";
+  try { initGuide = sessionStorage.getItem("diet:guide") || "mon"; } catch (_) {}
+  try { initTab = sessionStorage.getItem("diet:tab") || "today"; } catch (_) {}
+  renderGuide(initGuide);
+  setTab(initTab);
+
+  /* ---------- Service worker (PWA) ---------- */
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      try {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      } catch (_) {}
+    });
+  }
+})();
+</script>
+</body>
+</html>
